@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 370" role="img" aria-labelledby="t d">
+<title id="t">风雨路散步图</title><desc id="d">由哗众美食街入口向东，经过两个路口，在第三个路口左转。沿小巷向北走到尽头，就是三日鱼の屋。</desc>
+<defs>
+ <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="3" r=".6" fill="#8a784d" opacity=".23"/></pattern>
+ <g id="house" stroke="#8f8063" stroke-width="1.4" stroke-linejoin="round"><path fill="#d6bea0" d="m0 11 12-9 26 3 1 23-28-3-11-6z"/><path fill="#a69377" d="m-2 10 12-11 30 4-10 13z"/><path fill="#dfcdae" d="m29 16 10-13 2 18-11 8z"/><path d="m7 17 5 1m4 0 5 1" fill="none"/></g>
+ <g id="tree" stroke="#76826a" stroke-linecap="round"><path fill="#afb898" d="M-9-1q-7-9 1-13 2-9 9-5 10-2 10 7 8 6 2 12-8 7-22-1z"/><path fill="none" d="m1 8 1-17m-1 8-5-5m6 3 4-4"/></g>
+</defs>
+<rect width="480" height="370" rx="4" fill="#f1e6cd"/><rect width="480" height="370" fill="url(#paper)"/><rect x="8" y="8" width="464" height="354" rx="2" stroke="#aa9875" fill="none"/>
+<g fill="#e4d7b8" stroke="#bbaa8a" stroke-width="1"><path d="M26 78h62v149H24zM111 88h95v138l-96 2zM230 103l96-2v124h-96zM353 106l98-3-1 123-94 2zM26 255h62v47H26zM112 255h93v46h-93zM231 254h94v49h-94zM352 255h99v47h-99z"/></g>
+<g><use href="#house" transform="translate(41 134)"/><use href="#house" transform="translate(122 124)"/><use href="#house" transform="translate(157 155)"/><use href="#house" transform="translate(242 150)"/><use href="#house" transform="translate(282 169)"/><use href="#house" transform="translate(386 170)"/><use href="#house" transform="translate(163 267)"/><use href="#house" transform="translate(267 264)"/></g>
+<g><use href="#tree" transform="translate(52 197)"/><use href="#tree" transform="translate(74 184)"/><use href="#tree" transform="translate(246 123)"/><use href="#tree" transform="translate(407 135)"/><use href="#tree" transform="translate(426 142)"/><use href="#tree" transform="translate(377 280)"/><use href="#tree" transform="translate(397 276)"/></g>
+<g fill="none" stroke="#9b614b" stroke-width="3" stroke-linecap="round"><path d="M37 240Q155 239 330 240q10 0 10-11l-2-132" stroke-dasharray="3 7"/><path d="m334 108 4-12 5 11"/><circle cx="36" cy="240" r="4" fill="#9b614b"/></g>
+<g stroke="#54634c" stroke-width="2"><path fill="#c8af82" d="M317 61h39v28h-39z"/><path fill="#768464" d="m312 63 10-13h31l9 14z"/><path fill="#f0e1bf" d="M324 72h9v10h-9zm15 0h9v17h-9z"/></g>
+<g font-family="SimSun,serif" fill="#514c39"><text x="29" y="47" font-size="24">风雨路散步图</text><text x="30" y="66" font-size="10" letter-spacing="2">FŪU ROAD</text><text x="309" y="43" font-size="14">三日鱼の屋</text><text x="36" y="329" font-size="15">哗众美食街入口</text><text x="178" y="227" font-size="14">风 雨 路</text><text x="348" y="217" font-size="12">第三个路口</text></g>
+<path d="M36 313v-58" fill="none" stroke="#948266"/><path d="m443 42-4 15 4-3 4 3z" fill="#626e55"/><text x="443" y="38" text-anchor="middle" font-family="Georgia" font-size="11" fill="#626e55">N</text>
+</svg>
