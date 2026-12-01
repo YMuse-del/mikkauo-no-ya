@@ -1,3 +1,12 @@
+.brand-return {
+  border-inline-start: 1px solid #eee4c95c;
+  padding-inline-start: 9px;
+  color: #f4e9d4;
+  font-size: 12px;
+}
+nav {
+  min-width: 0;
+}
 @media (max-width: 900px) {
   header {
     padding-inline: 12px;
@@ -18,9 +27,12 @@
 }
 @media (max-width: 680px) {
   header {
-    gap: 7px;
-    padding-inline: 8px;
-    height: 52px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 45px 37px;
+    gap: 0 8px;
+    padding-inline: 12px;
+    height: 83px;
   }
   .brand strong {
     display: none;
@@ -30,8 +42,16 @@
     height: 28px;
   }
   nav {
-    flex: 1;
-    gap: 14px;
+    grid-area: 2 / 1 / 3 / 3;
+    gap: 16px;
+    border-top: 1px solid #f6ecc134;
+  }
+  .tools {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+  .brand-return {
+    border-inline-start: 0;
+    padding-inline-start: 0;
   }
   nav button {
     font-size: 12px;

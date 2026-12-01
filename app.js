@@ -176,6 +176,7 @@
     }
     anchors.find((a) => a.dataset.go === id)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     $("enter").hidden = id !== "alley";
+    $("descend").hidden = id !== "loft";
     if (places.includes(id)) {
       if (id === "cakes") products();
       if (id === "table") {
@@ -238,6 +239,7 @@
   }
   $("clock").onclick = timeButton;
   $("enter").onclick = enter;
+  $("descend").onclick = () => window.roomAPI?.go("hall");
   $("mode").onclick = () => flip();
   $("photo").onclick = () => activate("photo");
   $("lean").onclick = () => {
@@ -434,10 +436,6 @@
       audio();
       window.roomAPI?.go(b.dataset.go);
     };
-  document.querySelector(".brand").onclick = (e) => {
-    e.preventDefault();
-    window.roomAPI?.go("alley");
-  };
   $("still").onclick = () => {
     if (window.roomAPI?.isFlat && !window.roomAPI.inside) enter();
   };
@@ -456,6 +454,10 @@
     activate,
     location: locationChanged,
     chime,
+    walking() {
+      hideDrawer();
+      $("descend").hidden = true;
+    },
     entering() {
       hideDrawer();
       $("enter").hidden = true;

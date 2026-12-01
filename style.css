@@ -81,7 +81,7 @@ svg {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 48% 45%, transparent 55%, rgba(45, 31, 19, .095) 100%);
+  background: radial-gradient(ellipse at 48% 45%, transparent 55%, rgba(45, 31, 19, 0.095) 100%);
 }
 #room canvas {
   touch-action: none;
@@ -92,6 +92,23 @@ svg {
 }
 #still {
   object-fit: cover;
+}
+#flatNotice {
+  position: absolute;
+  z-index: 1;
+  bottom: max(calc(12vh + 44px), 80px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(430px, calc(100vw - 32px));
+  margin: 0;
+  padding: 9px 15px;
+  border: 1px solid #f6e9cb4f;
+  border-radius: 3px;
+  color: #fbf3df;
+  background: #28271fe0;
+  text-align: center;
+  font-size: 13px;
 }
 #spots {
   pointer-events: none;
@@ -260,7 +277,7 @@ nav button[aria-current]:after {
 #sound[aria-pressed="false"] .mute {
   display: block;
 }
-#enter {
+:is(#enter, #descend) {
   position: fixed;
   z-index: 2;
   left: 50%;
@@ -280,9 +297,11 @@ nav button[aria-current]:after {
   box-shadow: 0 3px 14px #231d1436;
   backdrop-filter: blur(4px);
 }
-#enter svg {
+:is(#enter, #descend) svg {
   width: 16px;
   height: 16px;
+}
+#enter svg {
   animation: breath 3s infinite;
 }
 #lightwash {

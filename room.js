@@ -3,6 +3,7 @@ window.createRoom = async function (events) {
   const host = document.querySelector("#room"),
     still = document.querySelector("#still"),
     spots = document.querySelector("#spots");
+  const stations = ["alley", "hall", "cakes", "staff", "journal", "table", "bay", "loft"];
   const names = {
     cakes: "蛋糕柜",
     staff: "手冲吧台",
@@ -11,6 +12,8 @@ window.createRoom = async function (events) {
     clock: "老式挂钟",
     photo: "桌缝里的照片",
     cat: "三花猫贴纸",
+    bay: "庭院飘窗",
+    loft: "登上二楼",
   };
   let place = "alley",
     inside = false,
@@ -41,11 +44,26 @@ window.createRoom = async function (events) {
   }
   function syncFlat() {
     if (!flat) return;
-    // Only the illustrated interior is available as a no-WebGL reading mode.
+    const interiors = {
+      bay: ["tour-bay", "三面玻璃飘窗、长椅与小圆桌"],
+      loft: ["tour-loft", "二楼阁楼的阅读座位与俯瞰大厅的木栏"],
+    };
+    const [image, description] =
+      interiors[place] ||
+      (night ? ["night", "夜间侦探事务所"] : ["tour-room", "三日鱼の屋一楼大厅与木楼梯"]);
     still.hidden = !inside;
-    if (inside) still.src = "assets/" + (night ? "night" : "room-reference") + ".webp";
-    else still.removeAttribute("src");
-    document.getElementById("flatNotice").hidden = inside;
+    if (inside) {
+      still.src = "assets/" + image + ".webp";
+      still.alt = description;
+    } else still.removeAttribute("src");
+    const notice = document.getElementById("flatNotice");
+    notice.hidden = inside && place !== "bay" && place !== "loft";
+    notice.textContent =
+      place === "bay"
+        ? "庭院飘窗 · 三面玻璃，窗边有带坐垫的长椅。"
+        : place === "loft"
+          ? "二楼小阁楼 · 两处阅读坐席，栏杆边能俯看一楼。"
+          : "当前设备已切换到图文浏览。可从顶栏选择书架、吧台或蛋糕柜。";
     document.getElementById("enter").lastChild.textContent = "进入咖啡馆";
     const coords = {
       cakes: [61, 61],
@@ -57,7 +75,11 @@ window.createRoom = async function (events) {
       cat: [68, 65],
     };
     for (const [id, b] of Object.entries(spotsById)) {
-      b.hidden = inside ? id === "cat" || (id === "photo" && place !== "table") : id !== "cat";
+      b.hidden =
+        !coords[id] ||
+        Boolean(interiors[place]) ||
+        (inside ? id === "cat" || (id === "photo" && place !== "table") : id !== "cat");
+      if (!coords[id]) continue;
       b.style.left = coords[id][0] + "%";
       b.style.top = coords[id][1] + "%";
     }
@@ -70,7 +92,7 @@ window.createRoom = async function (events) {
   }
   const api = {
     go(id) {
-      if (!["alley", "hall", "cakes", "staff", "journal", "table"].includes(id)) return;
+      if (!stations.includes(id)) return;
       selected = null;
       if (flat) flatGo(id);
       else go3d(id);
@@ -187,28 +209,32 @@ window.createRoom = async function (events) {
   const hemi = new T.HemisphereLight("#f2e7cf", "#948774", 0.35);
   scene.add(hemi);
   const sun = new T.DirectionalLight("#ffe1ab", 3.15);
-  sun.position.set(-3.4, 4.2, 8.8);
-  sun.target.position.set(-0.45, 0.22, -1.5);
+  sun.position.set(-11, 7.2, 7.8);
+  sun.target.position.set(-1.4, 0.25, -1.6);
   sun.castShadow = true;
   const shadowSize = host.clientWidth <= 680 ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 28 });
+  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 9, bottom: -9, near: 0.1, far: 43 });
+  sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.00025;
   sun.shadow.normalBias = 0.009;
   scene.add(sun, sun.target);
-  function localLight(x, y, z, color, intensity, range) {
+  function localLight(position, color, intensity, range) {
     const light = new T.PointLight(color, intensity, range, 2);
-    light.position.set(x, y, z);
+    light.position.set(...position);
     scene.add(light);
     return light;
   }
-  const barLight = localLight(0.92, 2.74, -2.15, "#ffdc9c", 4.7, 6.4);
-  const tableLight = localLight(-2.6, 2.88, 1.6, "#ffdea7", 2.9, 4.9);
-  const caseLight = localLight(-1.75, 2.81, -1.58, "#fff0cf", 4.2, 5.7);
-  const shelfLight = localLight(-1.73, 1.65, -1.6, "#fff0d5", 0.85, 2.05);
+  const lights = s.tour.lights;
+  const barLight = localLight(lights.bar, "#ffdc9c", 4.7, 6.4);
+  const tableLight = localLight(lights.table, "#ffdea7", 3.2, 5.7);
+  const caseLight = localLight(lights.cake, "#fff0cf", 4.2, 5.7);
+  const shelfLight = localLight(lights.shelf, "#fff0d5", 0.85, 2.05);
+  const bayLight = localLight(lights.bay, "#ffc98f", 3.6, 5.4);
+  const loftLight = localLight(lights.loft, "#ffda9f", 3.9, 6);
   const desk = new T.SpotLight("#ffca71", 0, 8, 0.82, 0.64, 1.4);
-  desk.position.set(2.09, 1.73, -2.52);
-  desk.target.position.set(1.57, 1.04, -2.03);
+  desk.position.set(...lights.desk);
+  desk.target.position.set(...lights.deskTarget);
   desk.castShadow = true;
   desk.shadow.mapSize.set(512, 512);
   desk.shadow.bias = -0.001;
@@ -245,7 +271,7 @@ window.createRoom = async function (events) {
         if (owner.userData.place) return;
         owner = owner.parent;
       }
-      const key = n.geometry.uuid + n.material.uuid;
+      const key = n.geometry.uuid + n.material.uuid + n.castShadow + n.receiveShadow;
       const batch = batches.get(key) || [];
       batch.push(n);
       batches.set(key, batch);
@@ -254,7 +280,7 @@ window.createRoom = async function (events) {
       if (list.length < 3) continue;
       const inst = new T.InstancedMesh(list[0].geometry, list[0].material, list.length);
       inst.castShadow = list[0].castShadow;
-      inst.receiveShadow = true;
+      inst.receiveShadow = list[0].receiveShadow;
       list.forEach((o, i) => {
         inst.setMatrixAt(i, new T.Matrix4().multiplyMatrices(inverse, o.matrixWorld));
         o.removeFromParent();
@@ -262,7 +288,16 @@ window.createRoom = async function (events) {
       parent.add(inst);
     }
   }
-  [s.fixed, s.meal, s.evidence, s.hot.journal, ...s.fittings, ...s.pastries].forEach(instanceRepeated);
+  [
+    s.fixed,
+    s.meal,
+    s.evidence,
+    s.hot.journal,
+    s.hot.bay,
+    s.hot.loft,
+    ...s.fittings,
+    ...s.pastries,
+  ].forEach(instanceRepeated);
   // Custom GLTF/GLB integration. Pass the loader's gltf.scene, in metres, at local origin.
   // Replace static geometry while retaining clickable roots and animated case/meal groups.
   s.pastries.forEach((object, i) => (s.slots["dessert-" + i] = object));
@@ -278,24 +313,29 @@ window.createRoom = async function (events) {
   const v = (x, y, z) => new T.Vector3(x, y, z);
   const poses = {
     alley: [[0.32, 1.69, 8.4], [0.04, 1.71, 3.23], 49],
-    hall: [[0.83, 1.59, 1.79], [-0.08, 1.42, -1.76], 65],
-    cakes: [[-1.48, 1.37, 0.5], [-1.68, 1.17, -1.32], 53],
-    staff: [[1.02, 1.55, -0.52], [1.02, 1.5, -2.39], 57],
-    journal: [[1.31, 1.63, -0.8], [3.01, 1.57, -0.81], 54],
-    table: [[-1.32, 1.47, 2.05], [-2.68, 0.9, 1.68], 56],
+    ...s.tour.poses,
   };
+  const aisle = v(...s.tour.aisle);
+  const stairs = s.tour.stairs.map((point) => v(...point));
+  const routes = Object.fromEntries(
+    Object.entries(s.tour.routes || {}).map(([id, points]) => [id, points.map((point) => v(...point))]),
+  );
+  const pose = ([p, t, f]) => ({ p: v(...p), t: v(...t), f });
   const getPose = (id) => {
-    const [p, t, f] = poses[id];
-    if (id === "alley" && host.clientWidth / host.clientHeight < 0.85)
-      return { p: v(1.12, 1.62, 8.46), t: v(1.03, 1.66, 3.26), f: 51 };
-    if (id === "journal" && host.clientWidth / host.clientHeight < 0.86) {
-      const distance = Math.max(2.65, (1.37 * host.clientHeight) / host.clientWidth);
-      return { p: v(3.01 - distance, 1.68, -0.81), t: v(3.01, 1.67, -0.81), f: 73 };
+    const dest = pose(poses[id]);
+    const narrow = host.clientWidth / host.clientHeight < 0.85;
+    if (id === "alley" && narrow) {
+      dest.p.set(1.12, 1.62, 8.46);
+      dest.t.set(1.03, 1.66, 3.26);
+      dest.f = 51;
     }
-    return { p: v(...p), t: v(...t), f };
+    if (id === "journal" && narrow) dest.f = Math.min(81, dest.f + 23);
+    if ((id === "hall" || id === "loft") && narrow) dest.f = Math.min(81, dest.f + 7);
+    return dest;
   };
   let base = getPose("alley"),
     flight = null,
+    walking = false,
     doorMotion = null,
     doorAmount = 0,
     nightMix = 0,
@@ -323,27 +363,65 @@ window.createRoom = async function (events) {
     cam.getWorldDirection(d);
     return { p: cam.position.clone(), t: cam.position.clone().addScaledVector(d, 2.8), f: cam.fov };
   }
-  function travel(to, duration = 0.82, curve = null, done = null) {
+  function travel(to, duration = 0.82, curve = null, done = null, followPath = false) {
     const from = snapshot();
     cleanLook();
-    flight = { from, to, elapsed: 0, duration: reduced ? 0.045 : duration, curve, done };
+    flight = { from, to, elapsed: 0, duration: reduced ? 0.045 : duration, curve, done, followPath };
     base = from;
   }
-  function station(id) {
-    if (!returnPose && id !== "hall") returnPose = snapshot();
-    const prev = place;
-    place = id;
-    events.location(id);
-    const dest = getPose(id);
-    if (prev !== "hall" && prev !== id && prev !== "alley") {
-      const a = cam.position.clone(),
-        mid = v(0.59, 1.55, 0.76);
-      travel(
-        dest,
-        1.03,
-        new T.CubicBezierCurve3(a, a.clone().lerp(mid, 0.6), dest.p.clone().lerp(mid, 0.58), dest.p),
-      );
-    } else travel(dest);
+  function routeTo(id, dest) {
+    const from = cam.position.clone();
+    const path = new T.CurvePath();
+    const points = [from];
+    if (place !== id) {
+      points.push(...(routes[place] || []).slice().reverse());
+      if (place === "loft") points.push(...stairs.slice().reverse());
+      points.push(aisle);
+      if (id === "loft") points.push(...stairs);
+      points.push(...(routes[id] || []));
+    }
+    points.push(dest.p);
+
+    // Round interior corners within a short portion of each clear passage.
+    // On the stairs the path hugs the surveyed centreline and landing.
+    const waypoints = points.filter((point, i) => i === 0 || point.distanceTo(points[i - 1]) > 0.025);
+    let start = from;
+    for (let i = 1; i < waypoints.length - 1; i++) {
+      const corner = waypoints[i],
+        next = waypoints[i + 1],
+        lead = corner.clone().lerp(start, Math.min(0.34, 0.16 / corner.distanceTo(start))),
+        exit = corner.clone().lerp(next, Math.min(0.34, 0.16 / corner.distanceTo(next)));
+      path.add(new T.LineCurve3(start, lead));
+      path.add(new T.QuadraticBezierCurve3(lead, corner, exit));
+      start = exit;
+    }
+    if (start.distanceTo(dest.p) > 0.001) path.add(new T.LineCurve3(start, dest.p));
+    return path.curves.length ? path : null;
+  }
+  function resumePending() {
+    const id = pending;
+    pending = null;
+    if (id && id !== place) issue(id);
+  }
+  function walk(id, dest = getPose(id), after = null) {
+    const followsStairs = (place === "loft") !== (id === "loft");
+    const path = routeTo(id, dest);
+    const length = path?.getLength() || 0;
+    walking = true;
+    events.walking?.();
+    travel(
+      dest,
+      Math.max(0.72, Math.min(followsStairs ? 4.2 : 1.8, length / (followsStairs ? 2.65 : 2.9))),
+      path,
+      () => {
+        walking = false;
+        place = id;
+        events.location(id);
+        if (after && !pending) after();
+        else resumePending();
+      },
+      followsStairs,
+    );
   }
   function crossing(enter) {
     const target = enter ? "hall" : "alley",
@@ -366,7 +444,7 @@ window.createRoom = async function (events) {
     cleanLook();
   }
   function issue(id) {
-    if (doorMotion) {
+    if (doorMotion || walking) {
       pending = id;
       return;
     }
@@ -378,35 +456,25 @@ window.createRoom = async function (events) {
     if (inside && id === "alley") {
       pending = null;
       returnPose = null;
-      if (place !== "hall") {
-        place = "hall";
-        events.location("hall");
-        travel(getPose("hall"), 0.64, null, () => crossing(false));
-      } else crossing(false);
+      if (place !== "hall") walk("hall", getPose("hall"), () => crossing(false));
+      else crossing(false);
       return;
     }
-    if (id === "alley" || id === "hall") {
-      returnPose = null;
-      place = id;
-      events.location(id);
-      travel(getPose(id));
-      return;
-    }
-    station(id);
+    if (["alley", "hall", "bay", "loft"].includes(id)) returnPose = null;
+    else if (!returnPose) returnPose = { id: place, pose: snapshot() };
+    walk(id);
   }
   go3d = issue;
   reset3d = (full) => {
-    if (doorMotion) {
+    if (doorMotion || walking) {
       pending = "hall";
       return;
     }
-    const dest = inside ? "hall" : "alley";
-    const p = !full && returnPose ? returnPose : getPose(dest);
+    const resume = !full && returnPose;
     returnPose = null;
     selected = null;
-    place = dest;
-    events.location(dest);
-    travel(p);
+    if (resume) walk(resume.id, resume.pose);
+    else walk(inside ? "hall" : "alley");
   };
   setItem3d = (i) => {
     if (place !== "cakes") return;
@@ -417,7 +485,10 @@ window.createRoom = async function (events) {
     const g = s.pastries[i],
       p = g.getWorldPosition(new T.Vector3());
     p.y += 0.105;
-    const to = { p: p.clone().add(v(0.055, 0.13, 0.68)), t: p, f: 40 };
+    const offset = v(0.055, 0.13, 0.68).applyQuaternion(
+      s.hot.cakes.getWorldQuaternion(new T.Quaternion()),
+    );
+    const to = { p: p.clone().add(offset), t: p, f: 40 };
     rotationGoal = g.rotation.y;
     travel(to, 0.68);
   };
@@ -425,7 +496,7 @@ window.createRoom = async function (events) {
     rotationGoal += Math.PI / 2;
   };
   peep3d = () => {
-    if (place === "table") travel({ p: v(-2.56, 1.13, 2.3), t: v(-3.22, 0.8, 1.74), f: 39 }, 0.8);
+    if (place === "table") travel(pose(s.tour.peep), 0.8);
   };
   setNight3d = () => {
     if (selected !== null) {
@@ -444,6 +515,7 @@ window.createRoom = async function (events) {
   s.mn.rotation.z = targetMn;
   const ray = new T.Raycaster(),
     mouse = new T.Vector2();
+  const groundObjects = Object.values(s.hot);
   function pick(e) {
     if (flight || doorMotion) return null;
     const rect = r.domElement.getBoundingClientRect();
@@ -452,9 +524,7 @@ window.createRoom = async function (events) {
       1 - ((e.clientY - rect.top) / rect.height) * 2,
     );
     ray.setFromCamera(mouse, cam);
-    const candidates = inside
-      ? [s.hot.cakes, s.hot.staff, s.hot.journal, s.hot.clock, s.hot.table, s.hot.photo, s.door]
-      : [s.door];
+    const candidates = !inside ? [s.door] : place === "loft" ? [] : groundObjects;
     for (const hit of ray.intersectObjects(candidates, true)) {
       let o = hit.object,
         id = null,
@@ -474,7 +544,7 @@ window.createRoom = async function (events) {
       rotationGoal += dx * 0.014;
       return;
     }
-    const bound = place === "alley" ? 0.55 : place === "hall" ? Math.PI : 0.86;
+    const bound = place === "alley" ? 0.55 : ["hall", "bay", "loft"].includes(place) ? Math.PI : 0.86;
     yawGoal = T.MathUtils.clamp(yawGoal - dx * 0.004, -bound, bound);
     pitchGoal = T.MathUtils.clamp(pitchGoal + dy * 0.0032, -0.58, 0.53);
   }
@@ -536,6 +606,24 @@ window.createRoom = async function (events) {
   }
   new ResizeObserver(resize).observe(host);
   resize();
+  const routeLook = new T.Matrix4();
+  const routeUp = v(0, 1, 0);
+  const routeOrigin = v(0, 0, 0);
+  const viewRotation = new T.Quaternion();
+  const keyRotation = new T.Quaternion();
+  function alongPath(f, t, eye) {
+    const ahead = f.curve.getPoint(Math.min(1, t + 0.028)).sub(f.curve.getPoint(Math.max(0, t - 0.028)));
+    // Keep the stair rise in view without pitching as steeply as each flight of steps.
+    ahead.y *= 0.46;
+    viewRotation.setFromRotationMatrix(routeLook.lookAt(routeOrigin, ahead, routeUp));
+    const edge = t < 0.28 ? f.from : t > 0.72 ? f.to : null;
+    if (edge) {
+      keyRotation.setFromRotationMatrix(routeLook.lookAt(edge.p, edge.t, routeUp));
+      const remaining = t < 0.28 ? 0.28 - t : t - 0.72;
+      viewRotation.slerp(keyRotation, smooth(remaining / 0.28));
+    }
+    return v(0, 0, -2.8).applyQuaternion(viewRotation).add(eye);
+  }
   function updateTravel(dt) {
     if (doorMotion) {
       const d = doorMotion;
@@ -557,18 +645,17 @@ window.createRoom = async function (events) {
         base = d.to;
         flight = null;
         events.location(place);
-        const id = pending;
-        pending = null;
-        if (id && id !== place) issue(id);
+        resumePending();
       }
     }
     if (flight) {
       const f = flight;
       f.elapsed += dt;
       const t = smooth(Math.min(1, f.elapsed / f.duration));
+      const position = f.curve ? f.curve.getPoint(t) : f.from.p.clone().lerp(f.to.p, t);
       base = {
-        p: f.curve ? f.curve.getPoint(t) : f.from.p.clone().lerp(f.to.p, t),
-        t: f.from.t.clone().lerp(f.to.t, t),
+        p: position,
+        t: f.followPath && f.curve ? alongPath(f, t, position) : f.from.t.clone().lerp(f.to.t, t),
         f: T.MathUtils.lerp(f.from.f, f.to.f, t),
       };
       if (f.elapsed >= f.duration) {
@@ -592,6 +679,8 @@ window.createRoom = async function (events) {
     canvas.hidden = true;
     doorMotion = null;
     flight = null;
+    walking = false;
+    pending = null;
     inside = place !== "alley";
     events.location(place);
     syncFlat();
@@ -645,9 +734,11 @@ window.createRoom = async function (events) {
     hemi.color.setRGB(1 - 0.63 * m, 0.88 - 0.46 * m, 0.68 - 0.1 * m);
     sun.intensity = 3.15 * (1 - m);
     barLight.intensity = 4.7 - 3.3 * m;
-    tableLight.intensity = 2.9 - 1.7 * m;
+    tableLight.intensity = 3.2 - 1.7 * m;
     caseLight.intensity = 4.2 - 3.2 * m;
     shelfLight.intensity = 0.85 - 0.66 * m;
+    bayLight.intensity = 3.6 - 1.4 * m;
+    loftLight.intensity = 3.9 - 1.0 * m;
     desk.intensity = 28 * m;
     street.intensity = 0.75 + 4 * m;
     r.toneMappingExposure = 0.95 - 0.025 * m;
@@ -676,14 +767,10 @@ window.createRoom = async function (events) {
       obj.rotation.y += (rotationGoal - obj.rotation.y) * k;
     }
     for (const [id, b] of Object.entries(spotsById)) {
-      const allowed = inside ? id !== "cat" && (id !== "photo" || place === "table") : id === "cat";
-      if (
-        !allowed ||
-        (id === "journal" && place === "journal") ||
-        doorMotion ||
-        flight ||
-        selected !== null
-      ) {
+      const allowed = inside
+        ? place !== "loft" && id !== "cat" && (id !== "photo" || place === "table") && id !== place
+        : id === "cat";
+      if (!allowed || doorMotion || flight || selected !== null) {
         b.hidden = true;
         continue;
       }
@@ -699,7 +786,7 @@ window.createRoom = async function (events) {
     s.meal.rotation.x = -0.6 * reveal;
     s.evidence.scale.y = 0.08 + 0.92 * reveal;
     s.evidence.rotation.x = 0.65 * (1 - reveal);
-    sun.position.y = 4.2 - 2.4 * m;
+    sun.position.y = 7.2 - 2.4 * m;
     const rotatingCake =
       selected !== null && Math.abs(s.pastries[selected].rotation.y - rotationGoal) > 0.001;
     if (

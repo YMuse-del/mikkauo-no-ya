@@ -2,162 +2,208 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#463b2c" />
-    <title>三日鱼の屋 · Mikkauo no Ya</title>
-    <link rel="icon" href="assets/fish.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="world.css" />
-    <script defer src="assets/vendor/three.min.js"></script>
-    <script defer src="assets/story.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f4ea" />
+    <meta
+      name="description"
+      content="风雨路小巷尽头的三日鱼の屋。查看手工甜点、手冲咖啡与蛋包饭菜单，也可以在线参观两层咖啡馆。"
+    />
+    <title>三日鱼の屋 · 风雨路咖啡馆</title>
+    <link rel="icon" href="assets/fish.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="home.css" />
     <script defer src="menu.js"></script>
-    <script defer src="stage.js"></script>
-    <script defer src="surfaces.js"></script>
-    <script defer src="assets/novel-jacket.js"></script>
-    <script defer src="shop.js"></script>
-    <script defer src="room.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="home.js"></script>
   </head>
-  <body>
-    <main
-      id="room"
-      tabindex="0"
-      aria-label="三日鱼の屋第一人称空间。拖动或按左右键环顾，滚轮微调视野，Esc 返回大厅。"
-    >
-      <img id="still" hidden alt="咖啡馆内景插画" />
-      <p id="flatNotice" hidden>当前设备已切换到图文浏览。可从顶栏选择书架、吧台或蛋糕柜。</p>
-      <div id="spots" aria-label="空间内可探索的物件"></div>
-    </main>
-    <header>
-      <a class="brand" href="#alley" aria-label="三日鱼の屋，回到门外"
-        ><img src="assets/fish.svg" alt="" /><strong id="brand">三日鱼の屋</strong></a
-      >
-      <nav aria-label="空间锚点">
-        <button data-go="alley" aria-current="location">门外小巷</button
-        ><button data-go="cakes">蛋糕柜</button><button data-go="staff">手冲吧台</button
-        ><button data-go="journal">店内书架</button><button data-go="table">靠窗木桌</button>
-      </nav>
-      <div class="tools">
-        <button id="mode" hidden aria-label="切换昼夜">昼 / 夜</button
-        ><span class="clock-tool"
-          ><button id="clock" aria-label="拨动挂钟，16:36">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 6v6l4 2" /></svg
-            ><b id="time">16:36</b></button
-          ><small id="clockHint">指针似乎可以拨动……</small></span
-        ><button id="sound" aria-label="关闭风铃音效" aria-pressed="true" title="风铃音效">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 9h4l5-4v14l-5-4H4z" />
-            <path class="waves" d="M16 9q3 3 0 6m2-9q6 6 0 12" />
-            <path class="mute" d="m16 9 5 6m0-6-5 6" />
-          </svg></button
-        ><button id="reset" aria-label="视角复位" title="视角复位">
-          <svg viewBox="0 0 24 24"><path d="M4.5 10A8 8 0 1 1 6 17M4 5v5.5h5.5" /></svg>
-        </button>
+  <body id="top">
+    <a class="skip" href="#main">跳到主要内容</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href="#top">
+          <img src="assets/fish.svg" alt="" width="32" height="32" />
+          <span>三日鱼の屋</span>
+        </a>
+        <nav aria-label="店铺导航">
+          <a href="#menu">菜单</a>
+          <a href="#about">店铺介绍</a>
+          <a href="#visit">到店指南</a>
+        </nav>
       </div>
     </header>
-    <button id="enter">
-      <svg viewBox="0 0 24 24"><path d="M5 20h14M7 19V4l9-1v16m-5-8h.1" /></svg>点击玻璃门推门而入
-    </button>
-    <div id="lightwash" aria-hidden="true"></div>
-    <output id="notice" aria-live="polite"></output>
-    <aside id="drawer" role="region" aria-labelledby="drawerTitle" aria-hidden="true" inert>
-      <div class="drawer-head">
-        <div>
-          <small id="folio"></small>
-          <h1 id="drawerTitle"></h1>
+
+    <main id="main">
+      <section class="container hero" aria-labelledby="site-title">
+        <div class="hero-copy">
+          <h1 id="site-title">三日鱼の屋</h1>
+          <p>
+            风雨路小巷尽头的一间咖啡馆。推开玻璃门，风铃会响一声。店里供应手冲咖啡、手工甜点和一份蛋包饭。
+          </p>
+          <div class="hero-actions">
+            <a class="action action-primary" href="#menu">查看菜单</a>
+            <a class="action action-outline" href="tour.html">
+              参观店铺
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>
+            </a>
+          </div>
         </div>
-        <button id="close" aria-label="关闭抽屉，返回原视角">×</button>
-      </div>
-      <div class="drawer-body" id="scrollpane">
-        <section id="cakes" hidden>
-          <div id="filters" class="filters" aria-label="按风味筛选"></div>
-          <div id="products"></div>
-          <div id="tasting" hidden>
-            <button class="back" id="allCakes">← 返回陈列柜</button><img id="cakeArt" alt="手绘甜品图" />
-            <h2 id="cakeTitle"></h2>
-            <p id="cakeDesc"></p>
-            <div class="paging">
-              <button id="prev">上一款</button><button id="spin">旋转 90°</button
-              ><button id="next">下一款</button>
-            </div>
-          </div>
-        </section>
-        <section id="staff" hidden>
-          <h2>百合山尤里</h2>
-          <i class="latin">Yuriyama Yuri</i>
-          <p id="bio"></p>
-          <blockquote id="quote"></blockquote>
-          <details class="attendance">
-            <summary>全勤值班卡 <b>365 / 365</b></summary>
-            <div id="stamps" aria-label="365 枚小鱼印章"></div>
-          </details>
-          <form id="commission" hidden>
-            <h2>深夜匿名委托单</h2>
-            <label>委托代号<input name="code" maxlength="60" required /></label
-            ><label
-              >事件简述<textarea name="summary" rows="3" maxlength="3000" required></textarea></label
-            ><label>疑点线索<textarea name="clues" rows="2" maxlength="2000"></textarea></label
-            ><small>委托保存在此浏览器。</small><button class="ink">封存委托</button
-            ><output id="sent" aria-live="polite"></output>
-          </form>
-        </section>
-        <section id="journal" hidden>
-          <div id="bookList" aria-label="选择架上的书"></div>
-          <button class="back book-return" id="returnBooks" hidden>← 放回书架</button>
-          <section id="notesPage" hidden>
-            <p class="leaf-meta">窗边随笔</p>
-            <h2>天长地久有时尽</h2>
-            <p>
-              雨滴顺着遮雨篷的布纹往下走。尤里把最后一只杯子倒扣在布巾上，等了片刻，又把窗推开了一指宽。巷口的自行车铃已经能听清了。
-            </p>
-          </section>
-          <figure id="mapPage" hidden>
-            <img
-              src="assets/walk-map.svg"
-              alt="风雨路手绘地图：从美食街入口向东，到第三个路口左转，沿小巷走到三日鱼の屋。"
-            />
-            <figcaption>从美食街入口走到第三个路口，左转进巷。走到尽头就能看见木招牌。</figcaption>
-          </figure>
-          <div id="novelPage" hidden>
-            <div class="readtools">
-              <label
-                >目录
-                <select id="toc" aria-label="章节目录"></select></label
-              ><button id="font" aria-label="切换小说字号">Aa</button
-              ><progress id="progress" max="1" value="0" aria-label="阅读进度"></progress>
-            </div>
-            <article>
-              <small>店藏推理小说</small>
-              <h2>女仆咖啡厅事件</h2>
-              <p class="byline">伏虞 著</p>
-              <p>午后四点三十九分，约好见面的朋友还没有来。</p>
-              <details class="frontispiece">
-                <summary>翻看原书扉页</summary>
-                <img src="assets/cover.webp" alt="原书彩色封面" loading="lazy" />
-              </details>
-              <div id="clues" hidden></div>
-              <div id="story"></div>
-              <img class="endcover" src="assets/back.webp" alt="原书封底" loading="lazy" /><a
-                href="女仆咖啡厅事件--终.pdf"
-                target="_blank"
-                rel="noopener"
-                >翻阅原版 PDF ↗</a
+        <figure class="hero-art">
+          <img
+            src="assets/cafe.webp"
+            width="1536"
+            height="1024"
+            alt="日光穿过咖啡馆的木格窗，落在一份抹茶生巧塔和窗边的三花猫身上"
+            fetchpriority="high"
+          />
+        </figure>
+      </section>
+
+      <section id="menu" class="menu-section" aria-labelledby="menu-title">
+        <div class="container">
+          <div class="menu-heading">
+            <h2 id="menu-title">店内菜单</h2>
+            <div class="menu-controls" role="tablist" aria-label="餐品分类" hidden>
+              <button
+                id="tab-desserts"
+                type="button"
+                role="tab"
+                aria-controls="desserts"
+                aria-selected="true"
               >
-            </article>
+                手工甜点
+              </button>
+              <button
+                id="tab-coffee"
+                type="button"
+                role="tab"
+                aria-controls="coffee"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                咖啡饮品
+              </button>
+              <button
+                id="tab-meals"
+                type="button"
+                role="tab"
+                aria-controls="meals"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                轻食
+              </button>
+            </div>
           </div>
-        </section>
-        <section id="table" hidden>
-          <h2 id="tableName"></h2>
-          <p id="tableText"></p>
-          <button id="lean" class="ink">俯身看看桌缝</button>
-          <div id="photoBack" hidden>
-            <p class="photo">西园星 ＆ 镜弦月</p>
-            <button id="photo" class="ink">轻轻抽出拍立得</button>
+          <div id="desserts" class="menu-panel">
+            <h3 class="menu-category">手工甜点</h3>
+            <ul class="dessert-grid" id="dessert-list"></ul>
+            <noscript><p>启用 JavaScript 后可查看八款手工甜点。</p></noscript>
           </div>
-        </section>
+          <div id="coffee" class="menu-panel">
+            <h3 class="menu-category">咖啡饮品</h3>
+            <ul class="menu-list">
+              <li>
+                <div>
+                  <h3>日选手冲</h3>
+                  <p>每日轮换一款豆子，现磨手冲。</p>
+                </div>
+                <span class="price">¥26</span>
+              </li>
+              <li>
+                <div>
+                  <h3>冰手冲</h3>
+                  <p>滤出的咖啡直接落在冰上，清爽利落。</p>
+                </div>
+                <span class="price">¥28</span>
+              </li>
+              <li>
+                <div>
+                  <h3>牛乳咖啡</h3>
+                  <p>醇香咖啡兑入牛乳，口感柔和。</p>
+                </div>
+                <span class="price">¥29</span>
+              </li>
+            </ul>
+          </div>
+          <div id="meals" class="menu-panel">
+            <h3 class="menu-category">轻食</h3>
+            <ul class="menu-list">
+              <li>
+                <div>
+                  <h3>风雨路蛋包饭</h3>
+                  <p>软嫩蛋皮包着炒饭，佐番茄酱。</p>
+                </div>
+                <span class="price">¥36</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" class="container about-section" aria-labelledby="about-title">
+        <div class="about-copy">
+          <h2 id="about-title">店铺介绍</h2>
+          <p>长窗边排着四张双人桌。走到窗边尽头，有一张望向庭院的飘窗长椅。</p>
+          <p>沿着木楼梯上去，二楼阁楼有两处适合阅读的坐席。靠在木栏边，可以看到楼下的吧台和窗边座位。</p>
+          <a class="text-link" href="tour.html">
+            参观店铺
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>
+          </a>
+        </div>
+        <img
+          class="about-art"
+          src="assets/tour-room.webp"
+          width="1280"
+          height="800"
+          alt="三日鱼の屋的窗边桌椅、手冲吧台和通向二楼的木楼梯"
+          loading="lazy"
+        />
+      </section>
+
+      <section id="visit" class="visit-section" aria-labelledby="visit-title">
+        <div class="container visit-inner">
+          <div>
+            <h2 id="visit-title">到店指南</h2>
+            <dl class="store-details">
+              <div>
+                <dt>营业时间</dt>
+                <dd>10:00–22:00 · 全年无休</dd>
+              </div>
+              <div>
+                <dt>怎么走</dt>
+                <dd>从哗众美食街入口沿风雨路向东，在第三个路口左转。走到小巷尽头，就能看见木招牌。</dd>
+              </div>
+            </dl>
+          </div>
+          <img
+            class="visit-map"
+            src="assets/walk-map.svg"
+            width="480"
+            height="370"
+            alt="风雨路手绘地图，标明美食街入口、第三个路口和三日鱼の屋"
+            loading="lazy"
+          />
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="wordmark" href="#top">
+          <img src="assets/fish.svg" alt="" width="27" height="27" />
+          <span>三日鱼の屋</span>
+        </a>
+        <a class="footer-top" href="#top">回到页首</a>
       </div>
-    </aside>
+    </footer>
+
+    <template id="dessert-card">
+      <li class="dessert">
+        <img width="444" height="444" alt="" loading="lazy" />
+        <div class="dessert-line">
+          <h3></h3>
+          <span class="price"></span>
+        </div>
+        <p></p>
+      </li>
+    </template>
   </body>
 </html>
