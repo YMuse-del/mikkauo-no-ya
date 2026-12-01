@@ -135,6 +135,78 @@ window.createSurfaces = function (T) {
     map.needsUpdate = true;
     return new T.MeshStandardMaterial({ map, color, roughness });
   }
+  // Albedo and relief share the same tile boundaries, including the grout.
+  function tileSheet(relief) {
+    return canvas(512, 256, (c, w, h) => {
+      const tones = ["#9ba998", "#aebaa6", "#a6b49f", "#98a996", "#abb9a3", "#a2af9c"];
+      c.fillStyle = relief ? "#616161" : "#d0c5a9";
+      c.fillRect(0, 0, w, h);
+      for (let row = 0; row < 4; row++) {
+        for (let col = -1; col < 4; col++) {
+          const x = col * 128 + (row % 2) * 64;
+          const y = row * 64;
+          const tint = c.createLinearGradient(x, y, x + 24, y + 61);
+          tint.addColorStop(0, relief ? "#a5a5a5" : "#b7c3b1");
+          tint.addColorStop(0.1, relief ? "#cdcdcd" : tones[(col + 7 + row * 3) % tones.length]);
+          tint.addColorStop(1, relief ? "#ababab" : tones[(col + 9 + row) % tones.length]);
+          c.fillStyle = tint;
+          c.beginPath();
+          c.roundRect(x + 1.5, y + 1.5, 125, 61, 3);
+          c.fill();
+        }
+      }
+      if (!relief) noise(c, w, h, 6);
+    });
+  }
+  const tileFinish = mapped(tileSheet(false), "#ffffff", 2, 1, 0.36);
+  tileFinish.bumpMap = tileSheet(true);
+  tileFinish.bumpMap.wrapS = tileFinish.bumpMap.wrapT = T.RepeatWrapping;
+  tileFinish.bumpMap.repeat.copy(tileFinish.map.repeat);
+  tileFinish.bumpMap.colorSpace = T.NoColorSpace;
+  tileFinish.bumpScale = 0.003;
+
+  // A single woven swatch supplies the cushions' colour and fine thread relief.
+  const weave = canvas(128, 128, (c, w, h) => {
+    c.fillStyle = "#d1cbbc";
+    c.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      c.fillStyle = "rgba(112,103,83,.20)";
+      c.fillRect(0, y, w, 1);
+      for (let x = (y % 8) / 2; x < w; x += 4) {
+        c.fillStyle = "rgba(255,249,227,.48)";
+        c.fillRect(x, y + 1, 1.7, 2.6);
+      }
+    }
+    for (let i = 0; i < 48; i++) {
+      c.fillStyle = "rgba(109,100,82,.16)";
+      c.fillRect(rand() * w, rand() * h, 2 + rand() * 5, 1);
+    }
+  });
+  function upholstery(color) {
+    const fabric = mapped(weave, color, 2, 1, 0.94);
+    fabric.bumpMap = fabric.map;
+    fabric.bumpScale = 0.0008;
+    return fabric;
+  }
+  const joinedOak = canvas(512, 512, (c, w, h) => {
+    const tones = ["#b58b62", "#c09972", "#b68d67", "#c49a70", "#bf9268"];
+    for (let i = 0; i < tones.length; i++) {
+      const y = Math.floor((i * h) / tones.length),
+        end = Math.ceil(((i + 1) * h) / tones.length);
+      plank(c, 0, y, w, end - y, tones[i], true);
+      c.fillStyle = "rgba(84,62,45,.26)";
+      c.fillRect(0, y, w, 1.1);
+    }
+    noise(c, w, h, 5);
+  });
+  const ceilingWood = canvas(512, 256, (c, w, h) => {
+    const tones = ["#ab896b", "#b39272", "#a98767", "#b08c6b"];
+    for (let row = 0; row < 4; row++) {
+      plank(c, 0, row * 64, w, 64, tones[row], true);
+      c.fillStyle = "#8d7156";
+      c.fillRect(0, row * 64, w, 1.5);
+    }
+  });
   function sign(
     lines,
     { bg = "#e6d5b1", ink = "#42382c", vertical = false, chalk = false, width = 768, height = 360 } = {},
@@ -322,6 +394,7 @@ window.createSurfaces = function (T) {
       map: tex,
       side: T.DoubleSide,
       alphaTest: 0.38,
+      alphaToCoverage: true,
       roughness: 0.97,
     });
   }
@@ -351,6 +424,10 @@ window.createSurfaces = function (T) {
     canvas,
     rand,
     wood: mapped(wood),
+    tableOak: mapped(joinedOak, "#fff3df", 1, 1, 0.47),
+    ceiling: mapped(ceilingWood, "#faead5", 2, 12, 0.89),
+    tileFinish,
+    upholstery,
     walnut: mapped(wood, "#966e52"),
     dark: mapped(wood, "#775f49"),
     sage: mapped(wood, "#83947a"),

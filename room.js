@@ -50,7 +50,7 @@ window.createRoom = async function (events) {
     };
     const [image, description] =
       interiors[place] ||
-      (night ? ["night", "夜间侦探事务所"] : ["tour-room", "三日鱼の屋一楼大厅与木楼梯"]);
+      (night ? ["tour-night", "夜间侦探事务所"] : ["tour-room", "三日鱼の屋一楼大厅与木楼梯"]);
     still.hidden = !inside;
     if (inside) {
       still.src = "assets/" + image + ".webp";
@@ -66,24 +66,35 @@ window.createRoom = async function (events) {
           : "当前设备已切换到图文浏览。可从顶栏选择书架、吧台或蛋糕柜。";
     document.getElementById("enter").lastChild.textContent = "进入咖啡馆";
     const coords = {
-      cakes: [61, 61],
-      staff: [51, 44],
-      journal: [16, 48],
-      table: [33, 72],
-      clock: [64, 20],
-      photo: [29, 73],
+      cakes: [62.8, 50.7],
+      staff: [82.1, 55],
+      journal: [47.2, 52.6],
+      table: [8.5, 62],
+      clock: [53.2, 44.2],
+      bay: [27.8, 50.3],
+      loft: [31.3, 57.1],
+      photo: [7, 67.5],
       cat: [68, 65],
     };
+    const aspect = host.clientWidth / Math.max(1, host.clientHeight);
+    const sx = inside ? Math.max(1, 1.6 / aspect) : 1;
+    const sy = inside ? Math.max(1, aspect / 1.6) : 1;
     for (const [id, b] of Object.entries(spotsById)) {
       b.hidden =
         !coords[id] ||
         Boolean(interiors[place]) ||
         (inside ? id === "cat" || (id === "photo" && place !== "table") : id !== "cat");
       if (!coords[id]) continue;
-      b.style.left = coords[id][0] + "%";
-      b.style.top = coords[id][1] + "%";
+      const x = 50 + (coords[id][0] - 50) * sx,
+        y = 50 + (coords[id][1] - 50) * sy;
+      b.hidden ||= x < 2 || x > 98 || y < 3 || y > 97;
+      b.style.left = x + "%";
+      b.style.top = y + "%";
     }
   }
+  window.addEventListener("resize", () => {
+    if (flat) syncFlat();
+  });
   function flatGo(id) {
     inside = id !== "alley";
     place = id;
@@ -157,7 +168,7 @@ window.createRoom = async function (events) {
   r.shadowMap.needsUpdate = true;
   const T = THREE,
     scene = new T.Scene(),
-    cam = new T.PerspectiveCamera(48, 1, 0.055, 70);
+    cam = new T.PerspectiveCamera(48, 1, 0.085, 48);
   const s = buildShop(scene);
   // Bake the window grid and warm ceiling diffusers once. Their rectangular
   // reflections follow the viewer around the brass and glazed ceramics.
@@ -251,6 +262,7 @@ window.createRoom = async function (events) {
     dustGeo,
     new T.PointsMaterial({
       color: "#ffe8b8",
+      map: s.haloMap,
       size: 0.011,
       transparent: true,
       opacity: 0.47,
@@ -331,6 +343,10 @@ window.createRoom = async function (events) {
     }
     if (id === "journal" && narrow) dest.f = Math.min(81, dest.f + 23);
     if ((id === "hall" || id === "loft") && narrow) dest.f = Math.min(81, dest.f + 7);
+    if (id === "hall" && narrow) {
+      dest.p.set(-3.08, 1.59, 2.57);
+      dest.t.set(1.29, 1.45, -1.39);
+    }
     return dest;
   };
   let base = getPose("alley"),
@@ -427,8 +443,14 @@ window.createRoom = async function (events) {
     const target = enter ? "hall" : "alley",
       from = cam.position.clone(),
       to = getPose(target);
-    const p1 = enter ? v(1.0, 1.62, 4.88) : v(1.09, 1.6, 2.47),
-      p2 = enter ? v(1.19, 1.6, 2.65) : v(1.27, 1.63, 4.62);
+    // Pass the end of the open door before turning into the public aisle.
+    const passage = [
+      v(1.12, 1.62, 3.78),
+      v(1.06, 1.59, 2.12),
+      v(0.93, 1.59, 1.28),
+      v(0.47, 1.59, 1.14),
+      v(-0.35, 1.59, 1.59),
+    ];
     doorMotion = {
       t: 0,
       duration: reduced ? 0.18 : 2.7,
@@ -436,7 +458,7 @@ window.createRoom = async function (events) {
       enter,
       from,
       to,
-      curve: new T.CubicBezierCurve3(from, p1, p2, to.p),
+      curve: new T.CatmullRomCurve3([from, ...(enter ? passage : passage.reverse()), to.p]),
     };
     events.entering();
     events.chime();
