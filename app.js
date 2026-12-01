@@ -316,7 +316,7 @@
         '<button class="product" data-cake="' +
         i +
         '">' +
-        (night ? "" : '<img src="assets/cake-' + (i + 1) + '.webp" alt="">') +
+        (night ? "" : '<img src="assets/menu-cake-' + (i + 1) + '.webp" alt="">') +
         "<span><strong>" +
         c[night ? 5 : 0] +
         "</strong><small>" +

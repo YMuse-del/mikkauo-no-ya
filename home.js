@@ -5,7 +5,7 @@ const dessertList = document.getElementById("dessert-list");
 const desserts = document.createDocumentFragment();
 CAFE_MENU.forEach(([name, , , tastingNote, price], index) => {
   const card = dessertTemplate.content.cloneNode(true);
-  card.querySelector("img").src = "assets/cake-" + (index + 1) + ".webp";
+  card.querySelector("img").src = "assets/menu-cake-" + (index + 1) + ".webp";
   card.querySelector("h3").textContent = name;
   card.querySelector(".price").textContent = "¥" + price;
   card.querySelector("p").textContent = tastingNote;
@@ -57,3 +57,42 @@ categoryControls.addEventListener("keydown", (event) => {
 showCategory(categoryTabs[0]);
 document.querySelector(".menu-section").classList.add("enhanced");
 categoryControls.hidden = false;
+
+const roomViews = {
+  room: ["一楼大厅 · 从门口看向吧台和书架", "一楼大厅，左边是窗边座席和木楼梯，右边是手冲吧台"],
+  bay: ["庭院飘窗 · 三面玻璃围着一张小圆桌", "三面木格窗围起的长椅与小圆桌，窗外是庭院"],
+  loft: ["二楼阁楼 · 在阅读座旁俯看大厅", "二楼阅读桌、木栏杆和楼下的窗边座位"],
+};
+const albumTabs = document.querySelector(".album-tabs");
+let albumPhoto = document.getElementById("album-photo");
+let albumRequest = 0;
+albumTabs.addEventListener("click", async (event) => {
+  const selected = event.target.closest("button[data-view]");
+  if (!selected) return;
+  const request = ++albumRequest;
+  const view = selected.dataset.view;
+  const [caption, description] = roomViews[view];
+  const label = document.getElementById("album-caption");
+  if (selected.getAttribute("aria-pressed") === "true") {
+    label.textContent = caption;
+    return;
+  }
+  const nextPhoto = albumPhoto.cloneNode(false);
+  nextPhoto.loading = "eager";
+  nextPhoto.alt = description;
+  nextPhoto.src = "assets/tour-" + view + ".webp";
+  try {
+    await nextPhoto.decode();
+  } catch {
+    if (request === albumRequest) label.textContent = "这张图暂时无法载入，请再试一次。";
+    return;
+  }
+  if (request !== albumRequest) return;
+  albumPhoto.replaceWith(nextPhoto);
+  albumPhoto = nextPhoto;
+  label.textContent = caption;
+  for (const button of albumTabs.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", button === selected);
+  }
+});
+albumTabs.hidden = false;

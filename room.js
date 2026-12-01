@@ -45,8 +45,12 @@ window.createRoom = async function (events) {
   function syncFlat() {
     if (!flat) return;
     const interiors = {
-      bay: ["tour-bay", "三面玻璃飘窗、长椅与小圆桌"],
-      loft: ["tour-loft", "二楼阁楼的阅读座位与俯瞰大厅的木栏"],
+      bay: night
+        ? ["tour-bay-night", "夜色中的庭院飘窗与纸灯照亮的小圆桌"]
+        : ["tour-bay", "三面玻璃飘窗、长椅与小圆桌"],
+      loft: night
+        ? ["tour-loft-night", "从夜间阁楼的阅读座俯看窗边吊灯与大厅"]
+        : ["tour-loft", "二楼阁楼的阅读座位与俯瞰大厅的木栏"],
     };
     const [image, description] =
       interiors[place] ||
@@ -213,8 +217,12 @@ window.createRoom = async function (events) {
     if (o.isMesh && o.material.isMeshStandardMaterial) environmentMaterials.add(o.material);
   });
   let previousEnv = -1;
-  const skyDay = new T.Color("#e7d7af"),
-    skyNight = new T.Color("#18283b");
+  const skyDay = new T.Color("#dce4d9"),
+    skyNight = new T.Color("#23394e");
+  const gardenDay = new T.Color("#e8e9d7"),
+    gardenNight = new T.Color("#526a81");
+  const sunDay = new T.Color("#ffdfad"),
+    moon = new T.Color("#a8c5ed");
   scene.background = skyDay.clone();
   scene.fog = new T.FogExp2(skyDay.clone(), 0.019);
   const hemi = new T.HemisphereLight("#f2e7cf", "#948774", 0.35);
@@ -276,7 +284,7 @@ window.createRoom = async function (events) {
     const batches = new Map(),
       inverse = parent.matrixWorld.clone().invert();
     parent.traverse((n) => {
-      if (!n.isMesh || n.isInstancedMesh || n.material.transparent) return;
+      if (!n.isMesh || n.isInstancedMesh || Array.isArray(n.material) || n.material.transparent) return;
       // Preserve the nearest actionable ancestor when combining repeated shelf details.
       let owner = n.parent;
       while (owner && owner !== parent) {
@@ -752,13 +760,17 @@ window.createRoom = async function (events) {
     const m = nightMix;
     scene.background.copy(skyDay).lerp(skyNight, m);
     scene.fog.color.copy(scene.background);
-    hemi.intensity = 0.35 - 0.16 * m;
-    hemi.color.setRGB(1 - 0.63 * m, 0.88 - 0.46 * m, 0.68 - 0.1 * m);
-    sun.intensity = 3.15 * (1 - m);
-    barLight.intensity = 4.7 - 3.3 * m;
-    tableLight.intensity = 3.2 - 1.7 * m;
-    caseLight.intensity = 4.2 - 3.2 * m;
-    shelfLight.intensity = 0.85 - 0.66 * m;
+    hemi.intensity = 0.5 - 0.06 * m;
+    hemi.color.setRGB(0.91 - 0.43 * m, 0.96 - 0.3 * m, 1 - 0.12 * m);
+    sun.color.copy(sunDay).lerp(moon, m);
+    sun.intensity = 2.96 - 2.65 * m;
+    s.craft.distantGarden.color.copy(gardenDay).lerp(gardenNight, m);
+    s.craft.opal.emissiveIntensity = 0.2 + 0.72 * m;
+    s.craft.washi.emissiveIntensity = 0.3 + 0.82 * m;
+    barLight.intensity = 4.7 - 0.65 * m;
+    tableLight.intensity = 3.2 + 0.65 * m;
+    caseLight.intensity = 4.2 - 0.9 * m;
+    shelfLight.intensity = 0.85 - 0.29 * m;
     bayLight.intensity = 3.6 - 1.4 * m;
     loftLight.intensity = 3.9 - 1.0 * m;
     desk.intensity = 28 * m;
@@ -767,7 +779,7 @@ window.createRoom = async function (events) {
     if (Math.abs(previousEnv - m) > 0.012 || frames === 0) {
       for (const mat of environmentMaterials) {
         const polished = mat.metalness > 0.45 || mat.isMeshPhysicalMaterial;
-        mat.envMapIntensity = (polished ? 0.98 : 0.66) * (1 - 0.9 * m);
+        mat.envMapIntensity = (polished ? 0.98 : 0.66) * (1 - 0.63 * m);
       }
       previousEnv = m;
     }

@@ -1,7 +1,7 @@
 .brand-return {
   border-inline-start: 1px solid #eee4c95c;
-  padding-inline-start: 9px;
-  color: #f4e9d4;
+  padding-inline-start: 10px;
+  color: #ece1c9;
   font-size: 12px;
 }
 nav {
@@ -27,41 +27,62 @@ nav {
 }
 @media (max-width: 680px) {
   header {
+    top: max(5px, env(safe-area-inset-top));
+    left: max(5px, env(safe-area-inset-left));
+    right: max(5px, env(safe-area-inset-right));
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 45px 37px;
+    grid-template-rows: 41px 39px;
     gap: 0 8px;
     padding-inline: 12px;
-    height: 83px;
+    height: 82px;
   }
   .brand strong {
-    display: none;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand {
+    min-width: 0;
+    gap: 6px;
+  }
+  .brand::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border: solid #e1ce9a;
+    border-width: 0 0 1px 1px;
+    transform: rotate(45deg);
   }
   .brand img {
-    width: 28px;
-    height: 28px;
+    flex: none;
+    width: 30px;
+    height: 21px;
   }
   nav {
     grid-area: 2 / 1 / 3 / 3;
-    gap: 16px;
+    gap: 18px;
     border-top: 1px solid #f6ecc134;
   }
   .tools {
     grid-area: 1 / 2 / 2 / 3;
   }
   .brand-return {
-    border-inline-start: 0;
-    padding-inline-start: 0;
+    display: none;
   }
   nav button {
     font-size: 12px;
     letter-spacing: 0;
   }
   .tools button {
-    min-width: 23px;
+    min-width: 32px;
+    height: 36px;
   }
   .tools #clock {
-    padding-inline: 3px;
+    padding-inline: 8px;
+    height: 29px;
   }
   .tools b {
     font-size: 12px;
@@ -83,7 +104,8 @@ nav {
     height: 65dvh;
   }
   .drawer-head {
-    padding: 10px 15px 8px;
+    margin-inline: 15px;
+    padding: 10px 0 8px;
   }
   .drawer-head h1 {
     font-size: 20px;
@@ -106,17 +128,19 @@ nav {
     padding: 6px 0;
   }
   .product img {
-    width: 48px;
-    height: 42px;
+    width: 62px;
+    height: 46px;
+  }
+  .filters button,
+  .paging button,
+  .book-return {
+    min-height: 34px;
   }
   #cakeArt {
     max-height: 100px;
   }
   .clock-tool small {
     right: -28px;
-  }
-  .night .brand img {
-    outline: 1px solid #bda276;
   }
   .tools #mode {
     font-size: 10px;
@@ -205,12 +229,6 @@ nav {
 }
 
 #flatNotice {
-  position: absolute;
-  top: 43%;
-  left: 50%;
-  transform: translateX(-50%);
   width: min(80vw, 370px);
-  color: #e7dfca;
-  text-align: center;
-  font: 16px/1.85 var(--serif);
+  font: 14px/1.85 var(--serif);
 }

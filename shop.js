@@ -3,7 +3,8 @@
 window.buildShop = function (scene) {
   const M = Miniature,
     { T, box, easedBox, cyl, ball, stick, group, ring, material, mesh } = M,
-    S = createSurfaces(T);
+    S = createSurfaces(T),
+    craft = createInteriorCraft(M, S);
   const root = group(scene),
     fixed = group(root),
     hot = {},
@@ -49,8 +50,9 @@ window.buildShop = function (scene) {
   });
   scene.environment = S.sky;
   const glaze = new T.MeshPhysicalMaterial({
-    color: "#f3eade",
-    roughness: 0.23,
+    map: S.porcelain,
+    color: "#fffcf5",
+    roughness: 0.26,
     clearcoat: 0.84,
     clearcoatRoughness: 0.12,
   });
@@ -167,7 +169,7 @@ window.buildShop = function (scene) {
     }
   }
   // Individual panes and non-overlapping joints let the mullions cast clean window shadows.
-  function timberWindow(parent, x, z, width, bottom, top, divisions, angle, split) {
+  function timberWindow(parent, x, z, width, bottom, top, divisions, angle, split, leaded = false) {
     const frame = group(parent, x, 0, z);
     frame.rotation.y = angle;
     const rail = 0.076;
@@ -181,7 +183,16 @@ window.buildShop = function (scene) {
       for (let i = 0; i <= divisions; i++) {
         const localX = i * span - (width - column) / 2;
         box(frame, localX, y, 0, column, height, 0.13, dark);
-        if (i < divisions) panel(frame, localX + span / 2, y, 0, span - column, height, glass);
+        if (i < divisions)
+          panel(
+            frame,
+            localX + span / 2,
+            y,
+            0,
+            span - column,
+            height,
+            leaded && row === heights.length - 2 ? craft.transom : glass,
+          );
       }
     }
     return frame;
@@ -189,6 +200,23 @@ window.buildShop = function (scene) {
   function plant(p, x, y, z, scale, flowers = false) {
     const g = group(p, x, y, z);
     g.scale.setScalar(scale);
+    if (flowers) {
+      for (let i = 0; i < 5; i++) {
+        const a = i * 2.4,
+          mat = S.gardenCards[i % 2],
+          branch = mesh(
+            g,
+            new T.PlaneGeometry(0.89 + 0.09 * (i % 3), 1.42),
+            mat,
+            0.14 * Math.cos(a),
+            0.65 + 0.07 * Math.sin(a),
+            0.14 * Math.sin(a),
+          );
+        branch.rotation.y = a + 0.21;
+        branch.rotation.z = 0.13 * Math.sin(i * 2);
+      }
+      return;
+    }
     vessel(
       g,
       0,
@@ -205,23 +233,6 @@ window.buildShop = function (scene) {
       material("#aa7857"),
     );
     cyl(g, 0, 0.51, 0, 0.26, 0.26, 0.02, "#513f2e");
-    if (flowers) {
-      for (let i = 0; i < 5; i++) {
-        const a = i * 2.4,
-          mat = S.gardenCards[i % 2],
-          branch = mesh(
-            g,
-            new T.PlaneGeometry(0.89 + 0.09 * (i % 3), 1.42),
-            mat,
-            0.14 * Math.cos(a),
-            1.16 + 0.07 * Math.sin(a),
-            0.14 * Math.sin(a),
-          );
-        branch.rotation.y = a + 0.21;
-        branch.rotation.z = 0.13 * Math.sin(i * 2);
-      }
-      return;
-    }
     const colors = ["#586946", "#748352", "#8c9a63", "#62794f"];
     for (let k = 0; k < 12; k++) {
       const a = k * 2.399,
@@ -404,8 +415,11 @@ window.buildShop = function (scene) {
     box(fixed, left, eaves / 2, (z0 + z1) / 2, 0.15, eaves, z1 - z0, S.plaster);
   }
   timberWindow(fixed, left, sideCenter, sideWidth, 0.64, 4.49, 12, Math.PI / 2, 2.62);
+  const windowPosts = [2.98, 0.78, -1.52, -3.8, -6.04, rear + 0.17];
+  for (let i = 1; i < windowPosts.length; i++)
+    craft.valance(fixed, left + 0.31, windowPosts[i], windowPosts[i - 1]);
   easedBox(fixed, left + 0.015, 0.58, sideCenter, 0.29, 0.09, sideWidth, 0.012, wood);
-  for (const z of [2.98, 0.78, -1.52, -3.8, -6.04, rear + 0.17]) {
+  for (const z of windowPosts) {
     easedBox(fixed, left + 0.14, eaves / 2, z, 0.23, eaves, 0.16, 0.009, dark);
   }
 
@@ -439,6 +453,7 @@ window.buildShop = function (scene) {
     4,
     0,
     4.72,
+    true,
   );
   box(fixed, midX, -0.07, midZ, width + 0.11, 0.14, depth, S.floor);
   box(fixed, -0.26, -0.15, 9.38, 23.3, 0.22, 12.22, S.stone);
@@ -514,21 +529,8 @@ window.buildShop = function (scene) {
     }
   }
 
-  // Layered garden cards and irregular branches read as illustration through the long window.
-  const moss = material("#8c9163", { roughness: 1 });
-  box(
-    fixed,
-    left - 2.65,
-    -0.15,
-    (rear - 0.03 + innerFront) / 2,
-    5.15,
-    0.18,
-    innerFront - rear + 0.03,
-    moss,
-  );
-  box(fixed, left - 0.45, -0.15, rear - 2.17, 9.6, 0.18, 4.28, moss);
-  box(fixed, left - 4.48, 1.22, midZ - 1.7, 0.2, 2.44, 13.6, S.plaster);
-  box(fixed, left - 0.8, 1.36, rear - 4.15, 9.0, 2.72, 0.17, S.plaster);
+  craft.plantGarden(fixed, left, rear, innerFront);
+  craft.gardenHorizon(fixed, midX, midZ);
   // A low bamboo screen and a stone water basin give the bay a garden foreground.
   const garden = group(fixed, -4.94, -0.057, rear - 2.58);
   const bamboo = material("#a6996d", { roughness: 0.7 });
@@ -577,7 +579,6 @@ window.buildShop = function (scene) {
     const rock = ball(garden, x, 0.04, 0.49 - 0.17 * Math.sin(i), 0.21, 0.096, 0.16, "#8d8979");
     rock.rotation.y = i * 1.7;
   }
-  for (let z = rear - 2.4; z < 3; z += 0.42) box(fixed, left - 4.34, 0.63, z, 0.095, 1.26, 0.33, dark);
   for (const [x, z, size] of [
     [left - 1.75, 2.2, 1.12],
     [left - 1.45, -0.3, 1.22],
@@ -588,42 +589,14 @@ window.buildShop = function (scene) {
     [-1.62, rear - 1.46, 1.3],
   ])
     plant(fixed, x, 0, z, size, true);
-  for (const [x, z, rise] of [
-    [left - 3.21, 2.19, 4.25],
-    [left - 3.68, -3.13, 5.18],
-    [-3.3, rear - 3.65, 5.48],
-  ]) {
-    const tree = group(fixed, x, 0, z);
-    pipe(
-      tree,
-      [
-        [0, 0, 0],
-        [0.05, rise * 0.39, -0.09],
-        [-0.21, rise * 0.76, 0],
-        [-0.28, rise, -0.27],
-      ],
-      0.14,
-      dark,
-    );
-    for (let i = 0; i < 5; i++) {
-      const a = i * 2.4;
-      const dx = Math.cos(a) * 1.27;
-      const dz = Math.sin(a) * 1.05;
-      pipe(
-        tree,
-        [
-          [0, rise * 0.55, 0],
-          [dx * 0.55, rise * 0.78, dz * 0.63],
-          [dx, rise * 0.92, dz],
-        ],
-        0.047,
-        dark,
-      );
-      const bough = mesh(tree, new T.PlaneGeometry(2.85, 2.4), S.gardenCards[0], dx, rise * 0.92, dz);
-      bough.rotation.set(0.35, a, 0.42 * Math.cos(a));
-      bough.castShadow = false;
-    }
-  }
+  for (const [x, z, height, spread, twist] of [
+    [left - 2.76, 1.72, 4.05, 1.68, 0.46],
+    [left - 3.18, -2.45, 4.82, 1.89, 2.36],
+    [left - 2.18, -6.67, 3.75, 1.45, 1.18],
+    [-5.88, rear - 3.69, 3.44, 1.52, 2.79],
+    [-3.47, rear - 3.52, 4.24, 1.94, 0.83],
+  ])
+    craft.maple(fixed, x, z, height, spread, twist);
   // The front alley remains enclosed even when viewed from upstairs.
   box(fixed, 7.9, 3.05, -0.2, 0.22, 6.2, 26, S.plaster);
   box(fixed, -10.88, 3, 6.54, 0.22, 6.1, 9.2, S.plaster);
@@ -1695,6 +1668,7 @@ window.buildShop = function (scene) {
     chairAt(pair, 0.07 - 0.13 * i, 0.74, Math.PI - 0.13, i === 1 ? sageFabric : upholstered);
     chairAt(pair, -0.05 + 0.1 * i, -0.75, 0.18 - i * 0.22, i === 1 ? sageFabric : upholstered);
     flowersAt(pair, -0.19, 0.775, 0.11);
+    if (i === 1) craft.napkinAndSpoon(pair, 0.16, 0.77, 0.12, -0.19);
     if (i !== 1) cup(pair, 0.16, 0.77, -0.05, 0.72);
   }
 
@@ -1734,7 +1708,7 @@ window.buildShop = function (scene) {
       return piece;
     }
     builtIn(0, 0.249, 0, span, 0.55, 0.17, 0.004, dark);
-    timberWindow(wing, 0, 0, span - 0.075, 0.56, 2.48, side === 1 ? 3 : 2, 0, 1.62);
+    timberWindow(wing, 0, 0, span - 0.075, 0.56, 2.48, side === 1 ? 3 : 2, 0, 1.62, true);
     builtIn(0, 2.55, 0.014, span, 0.14, 0.23, 0.008, dark);
     builtIn(0, 0.54, 0.045, span, 0.07, 0.257, 0.007, wood);
     const benchW = span - 0.012;
@@ -1758,7 +1732,7 @@ window.buildShop = function (scene) {
         0.33,
         0.113,
         0.045,
-        almondFabric,
+        craft.cushionPrint,
       );
       cushion.rotation.set(-0.27, 0.1, side === 0 ? -0.21 : 0.18);
     }
@@ -1767,6 +1741,7 @@ window.buildShop = function (scene) {
   littleTable(bayTable, 0.43, 0.698);
   flowersAt(bayTable, 0.03, 0.703, -0.11);
   cup(bayTable, -0.17, 0.703, 0.09, 0.68);
+  craft.napkinAndSpoon(bayTable, 0.16, 0.7, 0.11, -0.28);
   // Framing spans the room opening, but leaves the bay's floor clear to the main aisle.
   easedBox(
     fixed,
@@ -1936,6 +1911,7 @@ window.buildShop = function (scene) {
       box(openBook, side * 0.098, 0, 0, 0.195, 0.022, 0.27, i ? "#d6ba95" : "#a58a68");
       const page = box(openBook, side * 0.092, 0.017, 0, 0.18, 0.012, 0.248, "#e7dac0");
       page.rotation.z = side * -0.054;
+      craft.printedPage(page);
     }
     cup(readingTable, 0.148, 0.596, -0.127, 0.55);
   }
@@ -1974,6 +1950,14 @@ window.buildShop = function (scene) {
   );
   cyl(floorLamp, -0.34, 1.405, 0.01, 0.126, 0.207, 0.21, almondFabric, 30);
   cyl(floorLamp, -0.34, 1.296, 0.01, 0.17, 0.17, 0.019, led, 24);
+  craft.mountPrint(loftFloor, 1.67, 1.89, rear + 0.103, 1.62, 0);
+  const sill = easedBox(loftFloor, 0.72, 1.01, loftFront - 0.1, 0.46, 0.055, 0.43, 0.011, dark);
+  for (const x of [0.56, 0.88])
+    stick(loftFloor, [x, 0.72, loftFront - 0.012], [x, 0.98, loftFront + 0.068], 0.013, brass);
+  craft.trailingPlant(loftFloor, sill.position.x, 1.038, loftFront - 0.015);
+  craft.sideboard(fixed, 2.42, rear + 0.42);
+  craft.arrangement(dresser, 1.44, 1.375, -0.012, 0.75);
+  craft.lantern(fixed, -0.63, 4.89, loftFront - 1.25, ridge - 0.38, "paper", 1.62);
   plant(loftFloor, -3.9, 0, loftFront - 0.4, 0.68);
   plant(loftFloor, 3.13, 0, loftFront - 0.47, 0.82);
   const haloMap = S.canvas(64, 64, (c, w, h) => {
@@ -2007,6 +1991,18 @@ window.buildShop = function (scene) {
   ];
   for (const [x, height, z, flatCeiling] of hangingFixtures) {
     const ceiling = flatCeiling ?? ridge - Math.abs(x - midX) * Math.tan(slopeAngle) - 0.07;
+    if (x < 0) {
+      craft.lantern(
+        fixed,
+        x,
+        height,
+        z,
+        ceiling,
+        flatCeiling ? "paper" : "opal",
+        flatCeiling ? 0.97 : 1.17,
+      );
+      continue;
+    }
     cyl(fixed, x, ceiling - 0.027, z, 0.089, 0.057, 0.09, brass);
     stick(fixed, [x, ceiling - 0.06, z], [x, height + 0.22, z], 0.009, "#524838");
     cyl(fixed, x, height + 0.24, z, 0.033, 0.049, 0.049, brass);
@@ -2157,5 +2153,6 @@ window.buildShop = function (scene) {
     tour,
     sky: S.sky,
     haloMap,
+    craft,
   };
 };

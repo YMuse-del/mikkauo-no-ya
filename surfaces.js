@@ -53,8 +53,41 @@ window.createSurfaces = function (T) {
     ctx.restore();
   }
   const wood = canvas(512, 256, (c, w, h) => {
-    plank(c, 0, 0, w, h, "#af825c");
-    noise(c, w, h, 10);
+    plank(c, 0, 0, w, h, "#b18a66");
+    // Long, nested growth rings read on the wide faces of joinery.
+    for (let i = 0; i < 18; i++) {
+      const y = 31 + i * 9.5;
+      c.beginPath();
+      c.moveTo(-4, y);
+      c.bezierCurveTo(131, y + 2, 166, y + 7, 220, y + 10 + 7 * Math.cos(i * 0.45));
+      c.bezierCurveTo(276, y + 15 + 8 * Math.cos(i * 0.38), 315, y - 3, 388, y - 2);
+      c.quadraticCurveTo(449, y - 5, w + 4, y);
+      c.lineWidth = i % 4 ? 0.85 : 1.45;
+      c.strokeStyle = i % 3 ? "rgba(93,63,39,.12)" : "rgba(224,194,154,.20)";
+      c.stroke();
+    }
+    noise(c, w, h, 7);
+  });
+  const lacquer = canvas(256, 256, (c, w, h) => {
+    c.fillStyle = "#758777";
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 140; i++) {
+      const x = rand() * w,
+        y = rand() * h;
+      c.fillStyle = i % 3 ? "rgba(55,74,61,.11)" : "rgba(195,195,157,.17)";
+      c.fillRect(x, y, 0.6 + rand(), 10 + rand() * 25);
+    }
+    noise(c, w, h, 3);
+  });
+  const porcelain = canvas(256, 256, (c, w, h) => {
+    c.fillStyle = "#ede8dc";
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 510; i++) {
+      c.fillStyle = i % 6 ? "rgba(147,130,99,.18)" : "rgba(120,105,82,.38)";
+      c.beginPath();
+      c.arc(rand() * w, rand() * h, 0.28 + rand() * 0.62, 0, Math.PI * 2);
+      c.fill();
+    }
   });
   const plaster = canvas(256, 256, (c, w, h) => {
     c.fillStyle = "#e9dabe";
@@ -428,9 +461,10 @@ window.createSurfaces = function (T) {
     ceiling: mapped(ceilingWood, "#faead5", 2, 12, 0.89),
     tileFinish,
     upholstery,
-    walnut: mapped(wood, "#966e52"),
+    porcelain,
+    walnut: mapped(wood, "#987d65", 1, 1, 0.56),
     dark: mapped(wood, "#775f49"),
-    sage: mapped(wood, "#83947a"),
+    sage: mapped(lacquer, "#e6e4d2", 1, 1, 0.53),
     plaster: mapped(plaster, "#ffffff", 4, 2.5),
     floor: floorFinish,
     gardenCards: [gardenCard(0), gardenCard(1)],
