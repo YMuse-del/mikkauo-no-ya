@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>本店今日休息 · 三日鱼の屋</title>
+    <link rel="icon" href="/assets/fish.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/css/fonts.css" />
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <style>
+      body {
+        display: grid;
+        align-items: center;
+        min-height: 100svh;
+        padding: var(--s5);
+      }
+      main {
+        width: min(100%, 33rem);
+        margin-inline: auto;
+        border: 1px solid var(--line);
+        padding: clamp(1.6rem, 5vw, 4rem);
+        text-align: center;
+        background: var(--oat) url("/assets/grain.svg");
+      }
+      h1 {
+        margin-block: var(--s4) var(--s3);
+        font-family: var(--font-hand);
+        font-size: var(--fs-3xl);
+      }
+      p {
+        color: var(--fg-2);
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: var(--accent);
+        text-underline-offset: 0.3em;
+      }
+    </style>
+  </head>
+  <body>
+    <main aria-labelledby="notice-title">
+      <img src="/assets/shop-mark.svg" width="60" height="35" alt="三日鱼の屋" />
+      <h1 id="notice-title">本店今日休息</h1>
+      <hr class="rule" />
+      <p>走到了一扇没有开着的门。</p>
+      <a href="/">回到风雨路 →</a>
+    </main>
+  </body>
+</html>

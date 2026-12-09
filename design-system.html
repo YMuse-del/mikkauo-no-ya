@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>设计样本 · 三日鱼の屋</title>
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <style>
+      main {
+        padding-block: var(--s7) var(--s8);
+      }
+      h1 {
+        font-size: var(--fs-4xl);
+        margin-block: var(--s3) var(--s5);
+      }
+      section {
+        margin-block-start: var(--s7);
+      }
+      .samples {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+        gap: var(--s3);
+      }
+      .swatch {
+        display: block;
+        height: var(--s7);
+        margin-block-end: var(--s2);
+        background: var(--tone);
+        border: 1px solid var(--line);
+      }
+      .sample {
+        margin-block: var(--s2);
+        font-size: var(--sample-size);
+      }
+      .faces {
+        font-size: var(--fs-xl);
+      }
+      .faces p {
+        margin-block: var(--s2);
+      }
+      .song {
+        font-family: var(--font-song);
+      }
+      .latin {
+        font-family: var(--font-latin);
+      }
+      .type {
+        font-family: var(--font-type);
+      }
+      .hand {
+        font-family: var(--font-hand);
+      }
+      .space {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--s2);
+        flex-wrap: wrap;
+      }
+      .space span {
+        display: grid;
+        align-content: end;
+        min-width: var(--s6);
+        height: var(--size);
+        padding-inline: var(--s1);
+        background: var(--bg-2);
+        border: 1px solid var(--line);
+        font-family: var(--font-latin);
+      }
+      .action {
+        min-height: 44px;
+        padding: var(--s2) var(--s4);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        background: var(--folio);
+        color: var(--on-folio);
+      }
+      .action:hover {
+        background: var(--on-folio);
+        color: var(--folio);
+      }
+      .issue {
+        margin-inline-start: var(--s4);
+        color: var(--accent);
+        font: italic var(--fs-lg) var(--font-latin);
+      }
+    </style>
+  </head>
+  <body data-world="day">
+    <main class="measure">
+      <p class="kicker">Mikkauo No Ya · Vol. 16:36</p>
+      <h1>设计样本</h1>
+      <button class="action" id="preview" type="button" aria-pressed="false">预览夜间版式</button>
+      <section aria-labelledby="colors">
+        <h2 id="colors">昼夜色板</h2>
+        <hr class="rule" />
+        <h3>日间</h3>
+        <div class="samples">
+          <div><i class="swatch" style="--tone: var(--washi)"></i>和纸</div>
+          <div><i class="swatch" style="--tone: var(--oat)"></i>燕麦</div>
+          <div><i class="swatch" style="--tone: var(--paper-deep)"></i>厚纸</div>
+          <div><i class="swatch" style="--tone: var(--ink)"></i>咖啡</div>
+          <div><i class="swatch" style="--tone: var(--ink-2)"></i>暖灰</div>
+          <div><i class="swatch" style="--tone: var(--rule)"></i>纸边</div>
+          <div><i class="swatch" style="--tone: var(--pine)"></i>松绿</div>
+          <div><i class="swatch" style="--tone: var(--matcha)"></i>抹茶</div>
+          <div><i class="swatch" style="--tone: var(--walnut)"></i>胡桃木</div>
+          <div><i class="swatch" style="--tone: var(--rust)"></i>赭色</div>
+          <div><i class="swatch" style="--tone: var(--gilt)"></i>金线</div>
+        </div>
+        <h3>夜间</h3>
+        <div class="samples">
+          <div><i class="swatch" style="--tone: var(--charcoal)"></i>墨炭</div>
+          <div><i class="swatch" style="--tone: var(--moss)"></i>幽绿</div>
+          <div><i class="swatch" style="--tone: var(--moss-2)"></i>档案封袋</div>
+          <div><i class="swatch" style="--tone: var(--archive)"></i>档案纸</div>
+          <div><i class="swatch" style="--tone: var(--ash)"></i>烟灰</div>
+          <div><i class="swatch" style="--tone: var(--brass)"></i>黄铜</div>
+          <div><i class="swatch" style="--tone: var(--cinnabar)"></i>朱红</div>
+          <div><i class="swatch" style="--tone: var(--lamp)"></i>台灯</div>
+        </div>
+      </section>
+      <section aria-labelledby="typefaces">
+        <h2 id="typefaces">字体</h2>
+        <hr class="rule" />
+        <div class="faces">
+          <p class="song">思源宋体 · 三日鱼の屋</p>
+          <p>思源黑体 · 风雨路巷尾</p>
+          <p class="latin"><i lang="ja-Latn">Mikkauo no Ya</i> · 16:36</p>
+          <p class="type">FILE NO. 1639</p>
+          <p class="hand">霞鹜文楷 · 尤里的批注</p>
+        </div>
+        <h3>字号</h3>
+        <p class="sample" style="--sample-size: var(--fs-xs)">XS · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-sm)">SM · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-md)">MD · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-lg)">LG · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-xl)">XL · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-2xl)">2XL · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-3xl)">3XL · 风雨路</p>
+        <p class="sample" style="--sample-size: var(--fs-4xl)">4XL · 风雨路</p>
+      </section>
+      <section aria-labelledby="spacing">
+        <h2 id="spacing">间距</h2>
+        <hr class="rule" />
+        <div class="space">
+          <span style="--size: var(--s1)">1</span><span style="--size: var(--s2)">2</span>
+          <span style="--size: var(--s3)">3</span><span style="--size: var(--s4)">4</span>
+          <span style="--size: var(--s5)">5</span><span style="--size: var(--s6)">6</span>
+          <span style="--size: var(--s7)">7</span><span style="--size: var(--s8)">8</span>
+          <span style="--size: var(--s9)">9</span>
+        </div>
+      </section>
+      <section aria-labelledby="components">
+        <p class="kicker">No. 01 · Patisserie</p>
+        <h2 id="components">栏目与控件</h2>
+        <hr class="rule" />
+        <button class="action" type="button">查看档案</button><span class="issue">Vol. 16:36</span>
+      </section>
+    </main>
+    <script>
+      document.getElementById("preview").addEventListener("click", (event) => {
+        const button = event.currentTarget;
+        const night = document.body.dataset.world !== "night";
+        document.documentElement.dataset.world = document.body.dataset.world = night ? "night" : "day";
+        button.setAttribute("aria-pressed", night);
+        button.textContent = night ? "预览日间版式" : "预览夜间版式";
+      });
+    </script>
+  </body>
+</html>

@@ -20,6 +20,21 @@ window.createSurfaces = function (T) {
     }
     ctx.putImageData(im, 0, 0);
   }
+  function wash(ctx, w, h, strength) {
+    for (let i = 0; i < 18; i++) {
+      const x = rand() * w,
+        y = rand() * h,
+        spread = 0.12 * w + rand() * 0.3 * w;
+      const tone = ctx.createRadialGradient(x, y, 0, x, y, spread);
+      tone.addColorStop(
+        0,
+        i % 3 === 0 ? "rgba(122,86,53," + strength + ")" : "rgba(251,230,192," + strength + ")",
+      );
+      tone.addColorStop(1, "rgba(212,175,128,0)");
+      ctx.fillStyle = tone;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
   function plank(ctx, x, y, w, h, base, subtle = false) {
     ctx.save();
     ctx.beginPath();
@@ -67,6 +82,7 @@ window.createSurfaces = function (T) {
       c.stroke();
     }
     noise(c, w, h, 7);
+    wash(c, w, h, 0.055);
   });
   const lacquer = canvas(256, 256, (c, w, h) => {
     c.fillStyle = "#758777";
@@ -93,6 +109,7 @@ window.createSurfaces = function (T) {
     c.fillStyle = "#e9dabe";
     c.fillRect(0, 0, w, h);
     noise(c, w, h, 12);
+    wash(c, w, h, 0.06);
     for (let n = 0; n < 210; n++) {
       c.strokeStyle = "#af9c7720";
       c.beginPath();
@@ -257,9 +274,9 @@ window.createSurfaces = function (T) {
       if (vertical) {
         const a = [...lines[0]];
         const sz = Math.min(w * 0.36, (h * 0.76) / a.length);
-        c.font = "600 " + sz + "px SimSun,serif";
+        c.font = "600 " + sz + 'px "Mikkauo Song","Noto Serif SC",serif';
         a.forEach((v, i) => c.fillText(v, w * 0.55, h * 0.1 + (i + 0.5) * sz));
-        c.font = w * 0.085 + "px SimSun,serif";
+        c.font = w * 0.085 + 'px "Mikkauo Song","Noto Serif SC",serif';
         c.fillText(lines[1] || "", w * 0.5, h * 0.9);
       } else {
         const sizes =
@@ -270,7 +287,7 @@ window.createSurfaces = function (T) {
             (i === 0 ? "600 " : "") +
             Math.min(h * sizes[i], ((w * 0.85) / Math.max(1, s.length)) * 1.15) +
             "px " +
-            (i === 0 ? "SimSun,Georgia,serif" : "Georgia,SimSun,serif");
+            (i === 0 ? '"Mikkauo Song",serif' : '"Cormorant Garamond","Mikkauo Song",serif');
           c.fillText(s, w * 0.5, h * yy[i], w * 0.9);
         });
       }

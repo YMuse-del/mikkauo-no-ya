@@ -663,6 +663,106 @@ window.createInteriorCraft = function (M, S) {
       page.material,
     ];
   }
+  // Rain lives on the outside window panes, never on the counter or display cabinet.
+  const atmosphere = { daylight: { value: 1 }, rain: { value: 0 }, time: { value: 0 } };
+  const rainMaterial = new T.ShaderMaterial({
+    uniforms: { time: atmosphere.time, rain: atmosphere.rain },
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    vertexShader: `
+      varying vec2 panePosition;
+      varying vec2 paneUV;
+      void main() {
+        panePosition = position.xy;
+        paneUV = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec2 panePosition;
+      varying vec2 paneUV;
+      uniform float time;
+      uniform float rain;
+      float hash(float n) { return fract(sin(n*91.37)*43127.12); }
+      void main() {
+        float x = (panePosition.x - panePosition.y*.025)*23.;
+        float column = floor(x);
+        float seed = hash(column);
+        float across = abs(fract(x)-.13-.70*seed);
+        float cycle = fract(panePosition.y*1.68 + time*(.29+.15*seed) + seed);
+        float narrow = 1.-smoothstep(.004, .04, across);
+        float streak = smoothstep(.47, .82, cycle)*narrow;
+        float droplet = (1.-smoothstep(.025,.105,length(vec2(across*1.8,(cycle-.82)*1.8))));
+        float rim = smoothstep(.0,.025,min(min(paneUV.x,paneUV.y),min(1.-paneUV.x,1.-paneUV.y)));
+        gl_FragColor = vec4(.44,.57,.66, rain*rim*(streak*.16+droplet*.19));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  function rainPane(pane) {
+    const droplets = new T.Mesh(pane.geometry, rainMaterial);
+    droplets.position.z = 0.002;
+    droplets.renderOrder = 1;
+    droplets.userData.rain = true;
+    pane.add(droplets);
+    return droplets;
+  }
+  function windowLight(parent, left, spans) {
+    const rays = group(parent);
+    const lightMaterial = new T.ShaderMaterial({
+      uniforms: { daylight: atmosphere.daylight, time: atmosphere.time },
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      side: T.DoubleSide,
+      vertexShader: `
+        varying vec2 beamUV;
+        void main() {
+          beamUV = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        }`,
+      fragmentShader: `
+        varying vec2 beamUV;
+        uniform float daylight;
+        uniform float time;
+        void main() {
+          float taper = sin(beamUV.y*3.14159265);
+          float falloff = pow(1.-beamUV.x,2.);
+          float shimmer = .84+.16*sin(beamUV.y*17.+beamUV.x*10.+time*.34);
+          gl_FragColor = vec4(.89,.61,.28,daylight*taper*falloff*shimmer*.062);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    for (const z of spans) {
+      const beam = new T.BufferGeometry();
+      beam.setAttribute(
+        "position",
+        new T.Float32BufferAttribute(
+          [
+            left + 0.2,
+            1.82,
+            z + 0.14,
+            left + 4.7,
+            0.055,
+            z - 3.1,
+            left + 0.2,
+            3.32,
+            z + 0.14,
+            left + 4.7,
+            0.48,
+            z - 3.165,
+          ],
+          3,
+        ),
+      );
+      beam.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2));
+      beam.setIndex([0, 1, 2, 2, 1, 3]);
+      const shape = new T.Mesh(beam, lightMaterial);
+      rays.add(shape);
+    }
+    return rays;
+  }
   return {
     transom,
     cushionPrint,
@@ -680,5 +780,8 @@ window.createInteriorCraft = function (M, S) {
     napkinAndSpoon,
     opal,
     washi,
+    atmosphere,
+    rainPane,
+    windowLight,
   };
 };

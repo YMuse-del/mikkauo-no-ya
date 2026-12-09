@@ -8,8 +8,7 @@ window.Miniature = (() => {
     geos = new Map();
   const material = (color, extra = {}) => {
     const k = color + JSON.stringify(extra);
-    if (!cache.has(k))
-      cache.set(k, new T.MeshStandardMaterial({ color, roughness: 0.85, flatShading: true, ...extra }));
+    if (!cache.has(k)) cache.set(k, new T.MeshStandardMaterial({ color, roughness: 0.85, ...extra }));
     return cache.get(k);
   };
   function geo(k, create) {
@@ -353,28 +352,45 @@ window.Miniature = (() => {
           0.26,
           (a + b) % 2 ? "#58604b" : "#e1ceaa",
         );
-    const metal = material("#b7904f", { metalness: 0.65, roughness: 0.34 });
-    if (i % 3 === 0) {
-      const h = group(g, -0.14, 0.46, 0);
+    const metal = material("#b7904f", { metalness: 0.84, roughness: 0.28 });
+    if (i === -1 || i % 3 === 0) {
+      const h = group(g, -0.27, 0.44, 0.27);
+      if (i === -1) h.scale.setScalar(0.72);
       h.rotation.x = -0.62;
       ring(h, 0, 0.15, 0, 0.34, 0.048, metal);
-      const lens = mesh(
+      mesh(
         h,
-        new T.CircleGeometry(0.315, 36),
-        material("#a6ccbd", { transparent: true, opacity: 0.42, side: T.DoubleSide }),
+        new T.CircleGeometry(0.315, 48),
+        new T.MeshPhysicalMaterial({
+          color: "#bdd2c5",
+          transparent: true,
+          opacity: 0.25,
+          roughness: 0.12,
+          clearcoat: 0.72,
+          ior: 1.44,
+          transmission: 0.31,
+          thickness: 0.02,
+          depthWrite: false,
+          side: T.DoubleSide,
+        }),
         0,
         0.15,
         0,
       );
       stick(h, [0.22, -0.1, 0], [0.63, -0.54, 0], 0.072, "#734b33");
-    } else if (i % 3 === 1) {
-      const k = group(g, 0, 0.44, 0);
+    }
+    if (i === -1 || i % 3 === 1) {
+      const k = group(g, 0.39, 0.16, 0.43);
+      k.rotation.order = "YXZ";
+      k.rotation.x = -Math.PI / 2;
       k.rotation.z = 0.7;
+      if (i === -1) k.scale.setScalar(0.67);
       ring(k, 0, 0.34, 0, 0.17, 0.046, metal);
       box(k, 0, -0.1, 0, 0.085, 0.57, 0.08, metal);
       box(k, 0.07, -0.31, 0, 0.19, 0.071, 0.08, metal);
       box(k, 0.07, -0.18, 0, 0.18, 0.065, 0.08, metal);
-    } else {
+    }
+    if (i === -1 || i % 3 === 2) {
       const pts = [
         [0.18, 0.09],
         [0.33, 0.18],
@@ -383,8 +399,18 @@ window.Miniature = (() => {
         [0.12, 0.75],
         [0.13, 0.86],
         [0.17, 0.91],
+        [0.145, 0.91],
+        [0.105, 0.84],
+        [0.094, 0.7],
       ].map(([x, y]) => new T.Vector2(x, y));
-      mesh(g, new T.LatheGeometry(pts, 36), material("#eee6cf"), 0, 0, 0);
+      mesh(
+        g,
+        new T.LatheGeometry(pts, 48),
+        new T.MeshPhysicalMaterial({ color: "#eee6cf", roughness: 0.34, clearcoat: 0.45 }),
+        0.23,
+        0,
+        -0.24,
+      );
     }
     return g;
   }
@@ -405,10 +431,17 @@ window.Miniature = (() => {
     return { ambient, sun, fill };
   }
   function renderer() {
-    const r = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    if (!context) return null;
+    const r = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
     r.shadowMap.enabled = true;
-    r.shadowMap.type = T.PCFSoftShadowMap;
+    r.shadowMap.type = T.PCFShadowMap;
     r.outputColorSpace = T.SRGBColorSpace;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.07;

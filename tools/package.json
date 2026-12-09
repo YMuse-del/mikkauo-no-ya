@@ -1,0 +1,13 @@
+{
+  "name": "mikkauo-asset-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "screenshots": "node screenshots.mjs",
+    "verify": "node screenshots.mjs --verify"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.0",
+    "sharp": "0.34.5"
+  }
+}

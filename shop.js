@@ -9,7 +9,8 @@ window.buildShop = function (scene) {
     fixed = group(root),
     hot = {},
     anchors = {},
-    slots = {};
+    slots = {},
+    rainPanes = [];
   const wood = S.wood,
     dark = S.walnut,
     cream = "#f6e7c9",
@@ -183,8 +184,8 @@ window.buildShop = function (scene) {
       for (let i = 0; i <= divisions; i++) {
         const localX = i * span - (width - column) / 2;
         box(frame, localX, y, 0, column, height, 0.13, dark);
-        if (i < divisions)
-          panel(
+        if (i < divisions) {
+          const pane = panel(
             frame,
             localX + span / 2,
             y,
@@ -193,6 +194,8 @@ window.buildShop = function (scene) {
             height,
             leaded && row === heights.length - 2 ? craft.transom : glass,
           );
+          rainPanes.push(craft.rainPane(pane));
+        }
       }
     }
     return frame;
@@ -416,6 +419,7 @@ window.buildShop = function (scene) {
   }
   timberWindow(fixed, left, sideCenter, sideWidth, 0.64, 4.49, 12, Math.PI / 2, 2.62);
   const windowPosts = [2.98, 0.78, -1.52, -3.8, -6.04, rear + 0.17];
+  const windowRays = craft.windowLight(fixed, left, windowPosts.slice(1));
   for (let i = 1; i < windowPosts.length; i++)
     craft.valance(fixed, left + 0.31, windowPosts[i], windowPosts[i - 1]);
   easedBox(fixed, left + 0.015, 0.58, sideCenter, 0.29, 0.09, sideWidth, 0.012, wood);
@@ -630,7 +634,7 @@ window.buildShop = function (scene) {
     winR = X(350),
     winY = (Y(120) + Y(265)) / 2,
     winH = Y(120) - Y(265);
-  panel(fixed, (winL + winR) / 2, winY, F, winR - winL, winH, glass);
+  rainPanes.push(craft.rainPane(panel(fixed, (winL + winR) / 2, winY, F, winR - winL, winH, glass)));
   // Join muntins between rails; no crossing, coincident faces on the interior side.
   const cx = (winL + winR) / 2,
     rails = [Y(265), Y(174), Y(120)];
@@ -883,11 +887,20 @@ window.buildShop = function (scene) {
         },
       ),
     );
-    label(nightCase, x, y + 0.14, 0.1, 0.47, 0.25, [CAFE_MENU[i][5], "CASE FILE 0" + (i + 1)], {
-      bg: "#baaa86",
-      width: 470,
-      height: 230,
+    const archive = group(nightCase, x, y + 0.035, -0.04);
+    archive.rotation.x = -0.19;
+    const kraft = i % 2 ? "#b29770" : "#bca379";
+    easedBox(archive, 0, 0.139, 0, 0.46, 0.275, 0.092, 0.007, kraft);
+    easedBox(archive, -0.13, 0.275, 0, 0.146, 0.046, 0.076, 0.005, kraft);
+    const flap = easedBox(archive, 0, 0.209, 0.049, 0.432, 0.12, 0.011, 0.004, "#ccb285");
+    flap.rotation.z = i % 2 ? 0.015 : -0.015;
+    label(archive, 0, 0.129, 0.054, 0.366, 0.124, [CAFE_MENU[i][5], "CASE FILE 0" + (i + 1)], {
+      bg: "#d7c59d",
+      width: 480,
+      height: 160,
     });
+    const seal = cyl(archive, 0.12, 0.201, 0.057, 0.022, 0.023, 0.007, "#8a4537", 16);
+    seal.rotation.x = Math.PI / 2;
   }
   // Cocoa dust and sponge pores use a shared fine-grain height map, independent of viewing angle.
   const crumb = S.canvas(96, 96, (ctx, w, h) => {
@@ -1195,7 +1208,14 @@ window.buildShop = function (scene) {
   const lamp = group(bar, 1.1, 1.16, -0.22);
   cyl(lamp, 0, 0.035, 0, 0.14, 0.15, 0.06, brass);
   stick(lamp, [0, 0.04, 0], [0, 0.6, 0], 0.021, brass);
-  const shade = material("#4c6c4c", { metalness: 0.22, roughness: 0.35, flatShading: false });
+  const shade = new T.MeshPhysicalMaterial({
+    color: "#254f37",
+    metalness: 0.04,
+    roughness: 0.26,
+    thickness: 0.024,
+    ior: 1.43,
+    clearcoat: 0.8,
+  });
   const hood = mesh(
     lamp,
     new T.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.53),
@@ -2119,8 +2139,8 @@ window.buildShop = function (scene) {
       table: pendantLocations.table,
       bay: pendantLocations.bay,
       loft: [2.56, loftHeight + 1.24, rear + 0.58],
-      desk: [bar.position.x + 0.22, 1.65, bar.position.z + 1.1],
-      deskTarget: [bar.position.x - 0.4, 1.11, bar.position.z + 0.76],
+      desk: [bar.position.x + 0.16, 1.655, bar.position.z + 1.1],
+      deskTarget: [bar.position.x - 0.79, 1.09, bar.position.z + 0.68],
     },
   };
   slots.cabinet = cabinet;
@@ -2154,5 +2174,7 @@ window.buildShop = function (scene) {
     sky: S.sky,
     haloMap,
     craft,
+    rainPanes,
+    windowRays,
   };
 };

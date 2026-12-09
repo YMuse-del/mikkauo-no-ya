@@ -5,20 +5,60 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#233d33" />
     <title>参观店铺 · 三日鱼の屋</title>
+    <meta
+      name="description"
+      content="推开风雨路巷尾的玻璃门，走进三日鱼の屋的两层咖啡馆与夜间事务所。"
+    />
+    <meta property="og:title" content="参观三日鱼の屋" />
+    <meta property="og:description" content="在窗边与阁楼间自由探索，翻一翻店里的书。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content="https://mikkauo-no-ya.pages.dev/assets/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      try {
+        document.documentElement.dataset.world =
+          JSON.parse(localStorage.getItem("mikkauo.world.v1"))?.world === "night" ? "night" : "day";
+      } catch {}
+    </script>
+    <link
+      rel="preload"
+      href="assets/fonts/mikkauo-song-ui.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/mikkauo-hei-ui.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/css/fonts.css" />
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/edition.css" />
+    <link rel="stylesheet" href="assets/css/reader.css" />
     <link rel="icon" href="assets/fish.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="world.css" />
-    <script defer src="assets/vendor/three.min.js"></script>
-    <script defer src="assets/story.js"></script>
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="manifest" href="assets/manifest.webmanifest" />
+    <script defer src="assets/js/edition.js"></script>
+    <script defer src="assets/js/sound.js"></script>
+    <script defer src="assets/js/commissions.js"></script>
+    <script defer src="assets/js/reader.js"></script>
     <script defer src="menu.js"></script>
-    <script defer src="stage.js"></script>
-    <script defer src="surfaces.js"></script>
-    <script defer src="assets/interior-art.js"></script>
-    <script defer src="interior.js"></script>
-    <script defer src="assets/novel-jacket.js"></script>
-    <script defer src="shop.js"></script>
-    <script defer src="room.js"></script>
-    <script defer src="app.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/vendor/three/three.module.js",
+          "three/addons/": "./assets/vendor/three/addons/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/js/copy.js"></script>
+    <script type="module" src="assets/js/tour-main.js"></script>
   </head>
   <body>
     <main
@@ -30,50 +70,116 @@
       <p id="flatNotice" hidden>当前设备已切换到图文浏览。可从顶栏选择书架、吧台或蛋糕柜。</p>
       <div id="spots" aria-label="空间内可探索的物件"></div>
     </main>
-    <header>
+    <header class="tour-toolbar">
       <a class="brand" href="./index.html" aria-label="返回三日鱼の屋店铺首页">
-        <img src="assets/shop-mark.svg" width="43" height="29" alt="" />
+        <img src="assets/shop-mark.svg" width="42" height="27" alt="" />
         <strong id="brand">三日鱼の屋</strong>
         <span class="brand-return">返回店铺</span>
       </a>
-      <nav aria-label="空间锚点">
-        <button data-go="alley" aria-current="location">门外</button>
-        <button data-go="hall">一楼大厅</button>
-        <button data-go="cakes">蛋糕柜</button>
-        <button data-go="staff">手冲吧台</button>
-        <button data-go="journal">店内书架</button>
-        <button data-go="table">靠窗木桌</button>
-        <button data-go="bay">庭院飘窗</button>
-        <button data-go="loft">二楼阁楼</button>
-      </nav>
       <div class="tools">
-        <button id="mode" hidden aria-label="切换昼夜">昼 / 夜</button
-        ><span class="clock-tool"
-          ><button id="clock" aria-label="拨动挂钟，16:36">
-            <svg viewBox="0 0 24 24">
+        <span class="clock-tool"
+          ><button id="clock" type="button" data-clock aria-label="拨动挂钟，16:36">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M12 6v6l4 2" /></svg
             ><b id="time">16:36</b></button
-          ><small id="clockHint">指针似乎可以拨动……</small></span
-        ><button id="sound" aria-label="关闭风铃音效" aria-pressed="true" title="风铃音效">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 9h4l5-4v14l-5-4H4z" />
-            <path class="waves" d="M16 9q3 3 0 6m2-9q6 6 0 12" />
-            <path class="mute" d="m16 9 5 6m0-6-5 6" />
-          </svg></button
-        ><button id="reset" aria-label="视角复位" title="视角复位">
-          <svg viewBox="0 0 24 24"><path d="M4.5 10A8 8 0 1 1 6 17M4 5v5.5h5.5" /></svg>
+          ><small data-clock-hint>指针似乎可以拨动……</small></span
+        >
+        <button
+          id="mode"
+          class="world-seal"
+          type="button"
+          data-world-toggle
+          hidden
+          aria-label="进入夜间事务所"
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14" />
+            <path d="M16 2a14 14 0 0 1 0 28z" />
+            <circle cx="10" cy="16" r="2" />
+            <path d="M21 12a4 4 0 1 0 4 5 4 4 0 0 1-4-5z" />
+          </svg>
+        </button>
+        <details class="sound-panel">
+          <summary aria-label="声音设置" title="声音设置">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m2-9q6 6 0 12" />
+            </svg>
+          </summary>
+          <div>
+            <label><input type="checkbox" data-sound-option="effects" checked /> 互动音效</label
+            ><label><input type="checkbox" data-sound-option="ambience" /> 环境声</label
+            ><label
+              >音量
+              <input type="range" data-sound-option="volume" min="0" max="1" value=".42" step=".01"
+            /></label>
+          </div>
+        </details>
+        <button id="reset" aria-label="视角复位" title="视角复位">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 10A8 8 0 1 1 6 17M4 5v5.5h5.5" />
+          </svg>
         </button>
       </div>
     </header>
+    <section id="tour-loader" aria-label="准备参观">
+      <div class="loading-plate">
+        <p class="kicker">MIKKAUO NO YA</p>
+        <h1>三日鱼の屋</h1>
+        <svg viewBox="0 0 100 112" aria-hidden="true">
+          <path d="M20 104V10h60v94M29 102V20h42v82Z M29 57h42M50 20v37M38 104h54M10 104h17" />
+          <path d="m43 86 3-8 5 4 5-4 3 8q0 6-8 6t-8-6Zm21-24h1" />
+        </svg>
+        <progress id="tour-progress" max="1" value="0.05" aria-label="场景加载进度"></progress>
+        <p id="tour-load-status" role="status">正在打开风雨路的玻璃门。</p>
+        <a id="text-tour-link" href="?view=text">直接图文浏览</a>
+        <noscript><a href="index.html#inside">浏览店内图册</a></noscript>
+      </div>
+    </section>
+    <button id="floor-toggle" type="button" aria-expanded="false" aria-controls="floorplan">
+      楼层地图
+    </button>
+    <nav id="floorplan" aria-label="楼层地图">
+      <svg viewBox="0 0 126 100" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M15 18h23v-7h14v7h61v64H76v9H49v-9H15z M38 18v21H15m98 6H88v37M54 30H41v28h9V37h4z M48 46h5m-6 5h5m-6 5h4"
+        />
+        <path class="loft-outline" d="M43 1h43v17H43z" />
+      </svg>
+      <button data-go="alley" aria-label="门外" style="--x: 49.21%; --y: 82%" aria-current="location">
+        <span>门外</span>
+      </button>
+      <button data-go="hall" aria-label="一楼大厅" style="--x: 49.21%; --y: 55%">
+        <span>一楼大厅</span>
+      </button>
+      <button data-go="cakes" aria-label="蛋糕柜" style="--x: 79.37%; --y: 47%">
+        <span>蛋糕柜</span>
+      </button>
+      <button data-go="staff" aria-label="手冲吧台" style="--x: 79.37%; --y: 72%">
+        <span>手冲吧台</span>
+      </button>
+      <button data-go="journal" aria-label="店内书架" style="--x: 60.32%; --y: 30%">
+        <span>店内书架</span>
+      </button>
+      <button data-go="table" aria-label="靠窗木桌" style="--x: 18.25%; --y: 61%">
+        <span>靠窗木桌</span>
+      </button>
+      <button data-go="bay" aria-label="庭院飘窗" style="--x: 18.25%; --y: 25%">
+        <span>庭院飘窗</span>
+      </button>
+      <button data-go="loft" aria-label="二楼阁楼" style="--x: 39.68%; --y: 13%">
+        <span>二楼阁楼</span>
+      </button>
+    </nav>
     <button id="enter">
       <svg viewBox="0 0 24 24"><path d="M5 20h14M7 19V4l9-1v16m-5-8h.1" /></svg>点击玻璃门推门而入
     </button>
+    <button id="flat-cat" type="button" data-secret="cat">轻敲三花猫贴纸</button>
     <button id="descend" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h5v4h4v4h5m0 0-3-3m3 3-3 3" /></svg>
       下楼回到大厅
     </button>
-    <div id="lightwash" aria-hidden="true"></div>
+    <span class="visually-hidden" data-world-status aria-live="polite"></span>
     <output id="notice" aria-live="polite"></output>
     <aside id="drawer" role="region" aria-labelledby="drawerTitle" aria-hidden="true" inert>
       <div class="drawer-head">
@@ -106,60 +212,25 @@
             <summary>全勤值班卡 <b>365 / 365</b></summary>
             <div id="stamps" aria-label="365 枚小鱼印章"></div>
           </details>
-          <form id="commission" hidden>
-            <h2>深夜匿名委托单</h2>
-            <label>委托代号<input name="code" maxlength="60" required /></label
-            ><label
-              >事件简述<textarea name="summary" rows="3" maxlength="3000" required></textarea></label
-            ><label>疑点线索<textarea name="clues" rows="2" maxlength="2000"></textarea></label
-            ><small>委托保存在此浏览器。</small><button class="ink">封存委托</button
-            ><output id="sent" aria-live="polite"></output>
-          </form>
+          <div class="night-only">
+            <h3>深夜匿名委托单</h3>
+            <form id="commission" class="commission" data-commission>
+              <label>委托代号<input name="code" maxlength="60" required /></label>
+              <label
+                >事件简述<textarea name="summary" rows="3" maxlength="3000" required></textarea>
+              </label>
+              <label>疑点线索<textarea name="clues" rows="2" maxlength="2000"></textarea></label>
+              <small>委托保存在此浏览器。</small><button class="ink" type="submit">封存委托</button>
+              <output id="sent" aria-live="polite"></output>
+              <details>
+                <summary>已封存的委托 0 份</summary>
+                <ul></ul>
+              </details>
+            </form>
+          </div>
         </section>
         <section id="journal" hidden>
           <div id="bookList" aria-label="选择架上的书"></div>
-          <button class="back book-return" id="returnBooks" hidden>← 放回书架</button>
-          <section id="notesPage" hidden>
-            <p class="leaf-meta">窗边随笔</p>
-            <h2>天长地久有时尽</h2>
-            <p>
-              雨滴顺着遮雨篷的布纹往下走。尤里把最后一只杯子倒扣在布巾上，等了片刻，又把窗推开了一指宽。巷口的自行车铃已经能听清了。
-            </p>
-          </section>
-          <figure id="mapPage" hidden>
-            <img
-              src="assets/walk-map.svg"
-              alt="风雨路手绘地图：从美食街入口向东，到第三个路口左转，沿小巷走到三日鱼の屋。"
-            />
-            <figcaption>从美食街入口走到第三个路口，左转进巷。走到尽头就能看见木招牌。</figcaption>
-          </figure>
-          <div id="novelPage" hidden>
-            <div class="readtools">
-              <label
-                >目录
-                <select id="toc" aria-label="章节目录"></select></label
-              ><button id="font" aria-label="切换小说字号">Aa</button
-              ><progress id="progress" max="1" value="0" aria-label="阅读进度"></progress>
-            </div>
-            <article>
-              <small>店藏推理小说</small>
-              <h2>女仆咖啡厅事件</h2>
-              <p class="byline">伏虞 著</p>
-              <p>午后四点三十九分，约好见面的朋友还没有来。</p>
-              <details class="frontispiece">
-                <summary>翻看原书扉页</summary>
-                <img src="assets/cover.webp" alt="原书彩色封面" loading="lazy" />
-              </details>
-              <div id="clues" hidden></div>
-              <div id="story"></div>
-              <img class="endcover" src="assets/back.webp" alt="原书封底" loading="lazy" /><a
-                href="女仆咖啡厅事件--终.pdf"
-                target="_blank"
-                rel="noopener"
-                >翻阅原版 PDF ↗</a
-              >
-            </article>
-          </div>
         </section>
         <section id="table" hidden>
           <h2 id="tableName"></h2>
@@ -167,7 +238,7 @@
           <button id="lean" class="ink">俯身看看桌缝</button>
           <div id="photoBack" hidden>
             <p class="photo">西园星 ＆ 镜弦月</p>
-            <button id="photo" class="ink">轻轻抽出拍立得</button>
+            <button id="photo" class="ink" data-secret="photo">轻轻抽出拍立得</button>
           </div>
         </section>
       </div>

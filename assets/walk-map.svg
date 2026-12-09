@@ -12,5 +12,5 @@
 <g fill="none" stroke="#9b614b" stroke-width="3" stroke-linecap="round"><path d="M37 240Q155 239 330 240q10 0 10-11l-2-132" stroke-dasharray="3 7"/><path d="m334 108 4-12 5 11"/><circle cx="36" cy="240" r="4" fill="#9b614b"/></g>
 <g stroke="#54634c" stroke-width="2"><path fill="#c8af82" d="M317 61h39v28h-39z"/><path fill="#768464" d="m312 63 10-13h31l9 14z"/><path fill="#f0e1bf" d="M324 72h9v10h-9zm15 0h9v17h-9z"/></g>
 <g font-family="SimSun,serif" fill="#514c39"><text x="29" y="47" font-size="24">风雨路散步图</text><text x="30" y="66" font-size="10" letter-spacing="2">FŪU ROAD</text><text x="309" y="43" font-size="14">三日鱼の屋</text><text x="36" y="329" font-size="15">哗众美食街入口</text><text x="178" y="227" font-size="14">风 雨 路</text><text x="348" y="217" font-size="12">第三个路口</text></g>
-<path d="M36 313v-58" fill="none" stroke="#948266"/><path d="m443 42-4 15 4-3 4 3z" fill="#626e55"/><text x="443" y="38" text-anchor="middle" font-family="Georgia" font-size="11" fill="#626e55">N</text>
+<path d="M36 313v-58" fill="none" stroke="#948266"/><path d="m443 42-4 15 4-3 4 3z" fill="#626e55"/><text x="443" y="38" text-anchor="middle" font-family="serif" font-size="11" fill="#626e55">N</text>
 </svg>

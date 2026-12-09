@@ -1,0 +1,90 @@
+/* Day and night share a palette, type scale, and motion vocabulary. */
+:root {
+  --washi: #f7f4ee;
+  --oat: #efeae0;
+  --paper-deep: #e6decb;
+  --ink: #26211d;
+  --ink-2: #6e655d;
+  --rule: #cfc4aa;
+  --pine: #203e34;
+  --matcha: #4f6b54;
+  --walnut: #9c7a54;
+  --rust: #88492f;
+  --gilt: #b6a06a;
+
+  --charcoal: #121413;
+  --moss: #19221e;
+  --moss-2: #222d28;
+  --archive: #eae3d2;
+  --ash: #8e8a80;
+  --brass: #c5a059;
+  --cinnabar: #9e3b33;
+  --lamp: #e9c46a;
+  --archive-line: #3a433d;
+  --cinnabar-light: #d98973;
+
+  --bg: var(--washi);
+  --bg-2: var(--oat);
+  --fg: var(--ink);
+  --fg-2: var(--ink-2);
+  --accent: var(--rust);
+  --line: var(--rule);
+  --mark: var(--gilt);
+  --annotation: var(--cinnabar);
+  --surface: var(--paper-deep);
+  --folio: var(--pine);
+  --on-folio: var(--washi);
+  --scrim: color-mix(in srgb, var(--charcoal) 62%, transparent);
+  --rule-style: solid;
+
+  --font-song: "Mikkauo Song", "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+  --font-hei: "Mikkauo Hei", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-latin: "Cormorant Garamond", "EB Garamond", serif;
+  --font-type: "Courier Prime", ui-monospace, monospace;
+  --font-hand: "LXGW WenKai", var(--font-song);
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5625rem;
+  --fs-2xl: 1.953rem;
+  --fs-3xl: 2.441rem;
+  --fs-4xl: clamp(2.6rem, 5vw, 4.8rem);
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --s9: 7rem;
+
+  --ease-page: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-flip: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 120ms;
+  --t-base: 240ms;
+  --t-slow: 480ms;
+  --t-scene: 900ms;
+  --radius: 2px;
+  --shadow-paper: 0 1px 0 #0000000d, 0 6px 18px -8px #2a1f1426;
+}
+
+:root[data-world="night"],
+body[data-world="night"] {
+  --bg: var(--charcoal);
+  --bg-2: var(--moss);
+  --fg: var(--archive);
+  --fg-2: var(--ash);
+  --accent: var(--brass);
+  --line: var(--archive-line);
+  --mark: var(--cinnabar);
+  --annotation: var(--cinnabar-light);
+  --surface: var(--moss-2);
+  --folio: var(--moss);
+  --on-folio: var(--archive);
+  --rule-style: dashed;
+}
