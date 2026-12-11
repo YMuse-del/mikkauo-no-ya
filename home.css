@@ -26,6 +26,7 @@ button {
 }
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 h1,
@@ -36,7 +37,7 @@ figure {
   margin: 0;
 }
 h2 {
-  font: 600 clamp(2rem, 4.1vw, 4rem) / 1.23 var(--font-song);
+  font: 600 clamp(1.85rem, 3.1vw, 2.8rem) / 1.3 var(--font-song);
   letter-spacing: 0.04em;
 }
 h3 {
@@ -145,13 +146,13 @@ h3 {
 }
 .cover {
   display: grid;
-  grid-template-columns: minmax(300px, 28%) 1fr;
-  grid-template-rows: minmax(590px, calc(100svh - 110px)) auto;
+  grid-template-columns: minmax(320px, 35%) 1fr;
+  grid-template-rows: clamp(480px, 65svh, 650px) auto;
   background: var(--pine);
 }
 .cover-panel {
   position: relative;
-  padding: clamp(1.5rem, 3vw, 4rem);
+  padding: clamp(1.7rem, 3.4vw, 4rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -179,20 +180,15 @@ h3 {
   letter-spacing: 0.22em;
 }
 .cover-type {
-  display: grid;
-  gap: clamp(1rem, 2vw, 2.4rem);
-  align-items: end;
-  grid-template-columns: auto 1fr;
-  margin: 1rem 0;
+  display: block;
+  margin: 1.5rem 0;
 }
 .cover-type h1 {
-  writing-mode: vertical-rl;
-  justify-self: start;
-  font: 600 clamp(2.7rem, 4.8vw, 5.8rem) / 1.07 var(--font-song);
-  letter-spacing: 0.065em;
+  font: 600 clamp(2.2rem, 3.6vw, 4rem) / 1.25 var(--font-song);
+  letter-spacing: 0.015em;
 }
 .cover-type div {
-  padding-bottom: 0.35rem;
+  margin-top: 0.5rem;
 }
 .cover-type i {
   display: block;
@@ -200,8 +196,10 @@ h3 {
   font: italic clamp(1.22rem, 2vw, 2rem) / 1.13 var(--font-latin);
 }
 .cover-type p {
-  font: clamp(0.9rem, 1.05vw, 1.05rem) / 1.9 var(--font-song);
-  margin-top: 1.2rem;
+  max-width: 22em;
+  font: 1.04rem / 1.95 var(--font-song);
+  margin-top: 1.4rem;
+  color: var(--paper-deep);
 }
 .cover-actions {
   display: grid;
@@ -332,13 +330,13 @@ h3 {
 }
 .patisserie-grid {
   display: grid;
-  grid-template-columns: minmax(15rem, 0.87fr) minmax(0, 1.78fr);
+  grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.85fr);
   gap: clamp(1.5rem, 4vw, 4.5rem);
   align-items: start;
 }
 .cake-display {
   background: var(--bg-2);
-  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   scroll-margin-top: 4rem;
 }
 @media (min-width: 701px) and (min-height: 620px) {
@@ -425,15 +423,15 @@ h3 {
 .cake-list button {
   display: grid;
   width: 100%;
-  grid-template-columns: auto 65px minmax(0, 1fr);
+  grid-template-columns: 95px minmax(0, 1fr);
   align-items: center;
   gap: 0.55rem;
-  min-height: 88px;
+  min-height: 112px;
   border: 0;
   border-top: 1px solid var(--line);
   background: transparent;
   text-align: left;
-  padding: 0.45rem 0;
+  padding: 0.65rem 0;
 }
 .cake-list button[aria-pressed="true"],
 .contents :is(button, summary):hover {
@@ -441,7 +439,7 @@ h3 {
 }
 .cake-list button > i {
   color: var(--accent);
-  font: italic 1.04rem var(--font-latin);
+  font: 0.78rem var(--font-type);
 }
 .cake-list img {
   width: 100%;
@@ -475,7 +473,6 @@ h3 {
   color: var(--fg-2);
   margin-top: 0.2rem;
 }
-.folded-label,
 #special {
   margin-top: 1rem;
   padding: 0.5rem 0.8rem;
@@ -486,9 +483,7 @@ h3 {
   font: 600 var(--fs-sm) / 2 var(--font-song);
 }
 .menu-leaf {
-  outline: 1px solid var(--line);
-  outline-offset: -7px;
-  border: 1px solid var(--line);
+  border-block: 1px solid var(--line);
   background: var(--bg-2);
   padding: clamp(1.25rem, 4vw, 3.6rem);
 }
@@ -499,7 +494,7 @@ h3 {
 }
 .drinks-list li {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-columns: 116px minmax(0, 1fr);
   gap: 0.9rem;
   align-items: center;
 }
@@ -557,7 +552,7 @@ dd {
   margin: 0.2rem 0 1rem;
 }
 .profile-lede {
-  font: 600 clamp(1.18rem, 2vw, 1.68rem) / 1.75 var(--font-song);
+  font: 400 1.16rem / 1.9 var(--font-song);
 }
 .interview > div,
 .principles li {
@@ -649,7 +644,7 @@ dd {
 }
 .contents :is(button, summary) {
   display: grid;
-  grid-template-columns: max-content 1fr auto;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.65rem;
   width: 100%;
@@ -686,7 +681,7 @@ dd {
 }
 .album {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(130px, 0.25fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -697,7 +692,7 @@ dd {
 }
 .album figure img {
   width: 100%;
-  aspect-ratio: 1.95;
+  aspect-ratio: 1.6;
   object-fit: cover;
 }
 .album figcaption {
@@ -715,16 +710,17 @@ dd {
 }
 .film {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.55rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
 }
 .film button {
   min-width: 0;
   display: grid;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  padding: 0.38rem;
-  gap: 0.25rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 0 0 0.4rem;
+  gap: 0.5rem;
   font-size: var(--fs-sm);
 }
 .film button[aria-pressed="true"] {
@@ -733,9 +729,8 @@ dd {
 }
 .film img {
   width: 100%;
-  aspect-ratio: 2.7;
+  aspect-ratio: 2;
   object-fit: cover;
-  border-block: 2px dashed var(--line);
 }
 .tour-link {
   margin-top: 1.15rem;
@@ -825,7 +820,8 @@ body > footer {
   font-family: var(--font-type);
 }
 [data-world="night"] .cover-type h1 {
-  font-size: clamp(2.35rem, 3.7vw, 4.35rem);
+  font-size: clamp(2rem, 2.9vw, 3.3rem);
+  line-height: 1.38;
 }
 [data-world="night"] .cover-actions a:first-child {
   background: var(--archive);
@@ -833,10 +829,9 @@ body > footer {
 }
 [data-world="night"] .cake-list button {
   grid-template-columns: max-content minmax(0, 1fr);
-  border: 1px dashed var(--line);
-  margin-bottom: 0.6rem;
-  background: var(--moss);
-  padding: 0.7rem;
+  border-top: 1px dashed var(--line);
+  background: transparent;
+  padding: 0.85rem 0.45rem;
 }
 [data-world="night"] .cake-list button[aria-pressed="true"] {
   background: var(--moss-2);
@@ -865,8 +860,14 @@ body > footer {
     display: none;
   }
   .cake-list button {
-    grid-template-columns: auto 48px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: 0.35rem;
+  }
+  .cake-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drinks-list li {
+    grid-template-columns: 84px minmax(0, 1fr);
   }
 }
 @media (max-width: 930px) {
@@ -945,7 +946,7 @@ body > footer {
     font-size: 0.85rem;
   }
   [data-world="night"] .wordmark img {
-    width: 27px;
+    display: none;
   }
   .wordmark span {
     overflow: hidden;
@@ -1018,18 +1019,34 @@ body > footer {
     grid-template-columns: 1fr;
   }
   .cake-list button {
-    grid-template-columns: auto 70px minmax(0, 1fr);
-    min-height: 74px;
+    grid-template-columns: 90px minmax(0, 1fr);
+    min-height: 95px;
   }
   #cake-stage {
     aspect-ratio: auto;
-    height: clamp(205px, 46vh, 345px);
+    height: clamp(210px, 32vh, 270px);
   }
   .film {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .film img {
     aspect-ratio: 1.6;
+  }
+  .film {
+    gap: 0.5rem;
+  }
+  .film button {
+    min-height: 44px;
+    font-size: 0.8rem;
+  }
+  .menu-leaf {
+    padding: 1.2rem 0.65rem;
+  }
+  .drinks-list li {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+  .drinks-list b {
+    font-size: 1.1rem;
   }
   .book-feature {
     grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);

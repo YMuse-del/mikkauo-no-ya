@@ -283,7 +283,7 @@
     { passive: false },
   );
   renderTheme();
-  createRoom({
+  window.MikkauoTourReady = createRoom({
     activate,
     location: locationChanged,
     chime() {
@@ -301,6 +301,7 @@
     .then((api) => {
       api.clock(world.get().minute);
       api.theme(night);
+      return api;
     })
     .catch((err) => {
       console.error("场景初始化失败", err);

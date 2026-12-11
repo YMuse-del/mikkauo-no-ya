@@ -66,10 +66,8 @@ function menu() {
         i +
         '" aria-pressed="' +
         (sample === i) +
-        '"><i>' +
-        (dark ? "CASE " : "") +
-        String(i + 1).padStart(2, "0") +
-        "</i>" +
+        '">' +
+        (dark ? "<i>CASE " + String(i + 1).padStart(2, "0") + "</i>" : "") +
         (dark
           ? ""
           : '<picture><source type="image/avif" srcset="assets/menu-cake-' +
@@ -254,6 +252,22 @@ addEventListener(
 );
 world.subscribe(bookmark);
 bookmark();
+let tourWarmed = false;
+function warmTour(event) {
+  if (tourWarmed || navigator.connection?.saveData) return;
+  const link = event.target.closest?.('a[href="tour.html"]');
+  if (!link) return;
+  tourWarmed = true;
+  for (const href of ["assets/vendor/three/three.fast.js", "assets/js/tour-scene.js"]) {
+    const hint = document.createElement("link");
+    hint.rel = "modulepreload";
+    hint.href = href;
+    document.head.append(hint);
+  }
+}
+document.addEventListener("pointerover", warmTour, { passive: true });
+document.addEventListener("focusin", warmTour);
+document.addEventListener("pointerdown", warmTour, { passive: true });
 $("attendance-stamps").innerHTML = '<i aria-hidden="true"></i>'.repeat(365);
 window.mountCafeWeather($("cover-air"));
 if (location.protocol === "https:" && "serviceWorker" in navigator) {

@@ -39,3 +39,8 @@ node tools/optimize-images.mjs --images
 ```
 
 如果只更新了阅读器图片，可以把已有 WebP 保留在 `assets/`，再运行 `--images` 生成同名 AVIF。网站的 `picture` 元素使用 WebP 作为回退。
+## 3D 运行文件
+
+修改 stage.js、surfaces.js、interior.js、shop.js 或 room.js 后，运行 `npm --prefix tools run build:tour`，更新提交到仓库的场景压缩文件。该命令也会从本地 Three.js 源码生成合并压缩版，保留原许可声明。
+
+若使用已有的 esbuild，可将 `MIKKAUO_ESBUILD` 设置为模块路径。网站直接使用生成结果，无需在 Cloudflare 上安装 Node 依赖。

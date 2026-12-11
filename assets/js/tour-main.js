@@ -1,4 +1,4 @@
-/* Load the local Three.js modules before the legacy geometry factories and tour controller. */
+/* Start the compact scene first; decorative artwork and postprocessing do not gate entry. */
 const root = document.documentElement;
 const progress = document.getElementById("tour-progress");
 const status = document.getElementById("tour-load-status");
@@ -18,6 +18,7 @@ function report(value) {
 // Give the entrance screen one paint before fetching the 3D runtime and artwork.
 await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 report(0.08);
+performance.mark("tour-load-start");
 const query = new URL(location.href).searchParams;
 const textOnly = query.get("view") === "text";
 if (textOnly) {
@@ -25,37 +26,17 @@ if (textOnly) {
   if (textLink) textLink.hidden = true;
 } else {
   try {
-    const [three] = await Promise.all([
-      import("three"),
-      loadScript("assets/interior-art.js"),
-      loadScript("assets/novel-jacket.js"),
-    ]);
-    window.THREE = three;
+    const preload = document.createElement("link");
+    preload.rel = "modulepreload";
+    preload.href = new URL("assets/vendor/three/three.fast.js", base);
+    document.head.append(preload);
+    const scene = import("./tour-scene.js");
+    const signs = "三日鱼の屋咖啡今日手冲营业时间夜班委托书架";
+    const font = document.fonts?.load("600 20px 'Mikkauo Song'", signs).catch(() => {});
+    await scene;
     report(0.46);
-    const faces = [
-      "400 20px 'Mikkauo Song'",
-      "600 28px 'Mikkauo Song'",
-      "500 20px 'Cormorant Garamond'",
-    ];
-    if (document.fonts) {
-      const signs =
-        (window.CAFE_MENU || []).map((row) => row[0] + row[5]).join("") +
-        (window.SHELF_BOOKS || []).map((volume) => volume.title + volume.credit).join("") +
-        "三日鱼の屋咖啡今日手冲预约营业营业时间年月夜班委托书架风雨路抹茶栗子风铃店藏全勤值班";
-      await Promise.allSettled(faces.map((face) => document.fonts.load(face, signs)));
-      await document.fonts.ready;
-    }
-    await loadScript("stage.js");
-    await Promise.all([loadScript("surfaces.js"), loadScript("interior.js")]);
-    await loadScript("shop.js");
-    const wantsEffects =
-      ["high", "mid"].includes(query.get("quality")) ||
-      (query.get("quality") !== "low" && matchMedia("(min-width:741px)").matches);
-    if (wantsEffects) {
-      window.createTourEffects = (
-        await import("./render-effects.js").catch(() => ({}))
-      ).createTourEffects;
-    }
+    // A late or blocked font server must not hold the 3D entrance indefinitely.
+    if (font) await Promise.race([font, new Promise((resolve) => setTimeout(resolve, 700))]);
     report(0.8);
   } catch (error) {
     console.info("图文模式：3D 资源暂时不可用。", error);
@@ -64,11 +45,28 @@ if (textOnly) {
 }
 // The same controller and room API drive WebGL and the illustrated fallback.
 try {
-  await loadScript("room.js");
+  if (!window.createRoom) await loadScript("room.js");
   await loadScript("app.js");
+  await window.MikkauoTourReady;
   if (!window.roomAPI) throw new Error("Tour controller did not initialize");
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   report(1);
   root.dataset.tourReady = "true";
+  performance.mark("tour-interactive");
+  performance.measure("tour-entry", "tour-load-start", "tour-interactive");
+  const wantsEffects =
+    !textOnly &&
+    !window.roomAPI.isFlat &&
+    query.get("quality") !== "low" &&
+    (["high", "mid"].includes(query.get("quality")) || matchMedia("(min-width:741px)").matches);
+  if (wantsEffects) {
+    const enhance = () =>
+      import("./render-effects.js")
+        .then((module) => window.roomAPI.installEffects?.(module.createTourEffects))
+        .catch(() => {});
+    if ("requestIdleCallback" in window) requestIdleCallback(enhance, { timeout: 2500 });
+    else setTimeout(enhance, 600);
+  }
 } catch (error) {
   root.dataset.tourFailed = "true";
   if (progress) progress.hidden = true;

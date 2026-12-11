@@ -257,7 +257,7 @@ window.createRoom = async function (events) {
     card(1.7, 2.86, -2.1, 2.25, 0.68, 0, [3.7, 2.55, 1.49], Math.PI / 2);
     const baker = new T.PMREMGenerator(r);
     try {
-      const reflections = baker.fromScene(studio, 0.02, 0.05, 18);
+      const reflections = baker.fromScene(studio, 0.02, 0.05, 18, { size: 128 });
       scene.environment = reflections.texture;
       scene.addEventListener("dispose", () => reflections.dispose());
     } catch {
@@ -832,6 +832,15 @@ window.createRoom = async function (events) {
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(host);
+  api.installEffects = (factory) => {
+    if (flat || effects || quality === "low" || typeof factory !== "function") return;
+    try {
+      effects = factory(r, scene, cam);
+      effects?.resize(dims.w, dims.h, r.getPixelRatio());
+    } catch {
+      effects = null;
+    }
+  };
   resize();
   const routeLook = new T.Matrix4();
   const routeUp = v(0, 1, 0);

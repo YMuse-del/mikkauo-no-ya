@@ -1443,7 +1443,7 @@ window.buildShop = function (scene) {
         jacket.color.set("#ffffff");
         jacket.needsUpdate = true;
       };
-      image.src = window.NOVEL_JACKET;
+      image.src = window.NOVEL_JACKET || "assets/cover.webp";
     } else {
       label(volume, 0, h / 2, depth / 2 + 0.006, w - 0.014, h - 0.014, [book.title, book.credit], {
         vertical: true,

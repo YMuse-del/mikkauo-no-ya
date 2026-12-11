@@ -23,9 +23,9 @@ window.createInteriorCraft = function (M, S) {
     image.src = data;
   }
   const riverPrint = new T.MeshStandardMaterial({ color: "#fff7e5", roughness: 0.93 });
-  imageTexture(window.CAFE_ART.river, riverPrint);
+  imageTexture(window.CAFE_ART?.river || "assets/river-print.webp", riverPrint);
   const distantGarden = new T.MeshBasicMaterial({ color: "#e6e6da", side: T.DoubleSide });
-  imageTexture(window.CAFE_ART.garden, distantGarden);
+  imageTexture(window.CAFE_ART?.garden || "assets/garden-backdrop.webp", distantGarden);
   const brass = material("#bb985f", { metalness: 0.77, roughness: 0.31, flatShading: false });
   const glazedClay = new T.MeshPhysicalMaterial({
     color: "#9aafa0",
